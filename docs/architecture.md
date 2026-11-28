@@ -56,13 +56,25 @@
 
 ```mermaid
 flowchart TD
- A["Επίπεδο παρουσίασης: index.html, style.css, ui.js"]
- B["Επίπεδο λογικής: app.js, quiz.js, banks.js, qti.js"]
- C["Επίπεδο δεδομένων: JSON, IndexedDB, localStorage"]
- D["Υποδομή browser: Service Worker / Cache Storage"]
- A <--> B
- B <--> C
- C <--> D
+    A["Επίπεδο παρουσίασης<br/>index.html, style.css, ui.js"]
+    B["Επίπεδο λογικής<br/>app.js, quiz.js, banks.js, qti.js, storage.js"]
+    C["Επίπεδο δεδομένων<br/>JSON, IndexedDB, localStorage"]
+    D["Υποδομή φυλλομετρητή<br/>Service Worker / Cache Storage"]
+    E["Τοπική MathJax"]
+    F["Ανεξάρτητος μετατροπέας DOCX"]
+    G["Τοπική Mammoth.js"]
+    H["Αρχεία JSON / IMS QTI XML"]
+
+    A <--> B
+    B <--> C
+    C <--> D
+    A --- E
+    F --- G
+    F --> H
+    H --> B
+    D -.-> E
+    D -.-> G
+    D -.-> F
 ```
 
 Η απεικόνιση αποδίδει τα επίπεδα της προηγούμενης λογικής διάρθρωσης και όχι την ακριβή ακολουθία κλήσεων του κώδικα.
