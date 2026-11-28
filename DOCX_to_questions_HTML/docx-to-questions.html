@@ -142,7 +142,15 @@ th{position:sticky;top:0;background:white}
   Για πλήρως offline χρήση, αποθήκευσε το mammoth.browser.min.js στον ίδιο φάκελο
   και άλλαξε το src σε "./mammoth.browser.min.js".
 -->
-<script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
+<script src="../libs/mammoth/mammoth.browser.min.js"></script>
+
+<script>
+if (typeof window.mammoth === "undefined") {
+    document.write(
+        '<script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"><\/script>'
+    );
+}
+</script>
 <script src="../js/qti.js"></script>
 <script>
 const picker=document.getElementById('picker');
