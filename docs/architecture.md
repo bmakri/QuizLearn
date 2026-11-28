@@ -94,6 +94,9 @@ flowchart TD
 | DOCX_to_questions_HTML/docx-to-questions.html | Μετατροπέας DOCX σε JSON / IMS QTI XML |
 | README.md | Εισαγωγική τεκμηρίωση |
 | LICENSE | Όροι χρήσης |
+| libs/mathjax/ | Τοπική απόδοση μαθηματικών εκφράσεων LaTeX |
+| libs/mammoth/ | Τοπική επεξεργασία εγγράφων DOCX |
+| .github/workflows/check-assets.yml | Αυτοματοποιημένος έλεγχος πληρότητας πόρων προαποθήκευσης |
 
 ## 4. Υποσυστήματα και διεπαφές
 
