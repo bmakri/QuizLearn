@@ -301,8 +301,8 @@ function render(){
   if(parsed.length){
     summary.className='status '+(problems?'warn':'ok');
     summary.textContent=`Βρέθηκαν ${parsed.length} ερωτήσεις. ${problems?`Χρειάζονται έλεγχο: ${problems}.`:'Δεν βρέθηκαν ελλείψεις.'}`;
-    downloadBtn.disabled=false;
-    xmlBtn.disabled=!parsed.every(validCore);
+    downloadBtn.disabled = !parsed.every(validCore);
+	xmlBtn.disabled = !parsed.every(validCore);
   }else{
     summary.className='status';
     summary.textContent='Περιμένω αρχεία DOCX.';
@@ -379,6 +379,13 @@ startIdEl.addEventListener('input',render);
 
 
 downloadBtn.addEventListener('click', () => {
+    if (!parsed.length || !parsed.every(validCore)) {
+        alert(
+            'Η εξαγωγή δεν επιτρέπεται. ' +
+            'Διορθώστε τις μη έγκυρες ερωτήσεις.'
+        );
+        return;
+    }
     const enteredName = window.prompt(
         'Πώς θέλεις να ονομάσεις το αρχείο JSON;',
         'questions-generated'
