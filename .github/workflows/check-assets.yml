@@ -22,7 +22,7 @@ jobs:
           const vm = require('vm');
 
           const source = fs.readFileSync(
-              'service-worker-r5-test.js',
+              'service-worker.js',
               'utf8'
           );
 
