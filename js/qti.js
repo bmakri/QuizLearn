@@ -25,7 +25,15 @@ const QuizQTI = (() => {
     const items = [...doc.querySelectorAll('item')], questions = [], warnings = [];
     const plain = node => {
       if (!node || node.children.length) throw new Error('Μη υποστηριζόμενο περιεχόμενο.');
-      const s = node.textContent.trim();
+      
+	  const s = node.textContent
+		.replace(/&gt;/g, '>')
+		.replace(/&lt;/g, '<')
+		.replace(/&ge;/g, '≥')
+		.replace(/&le;/g, '≤')
+		.replace(/&ne;/g, '≠')
+		.trim();
+	  
       if (/<\/?(?:img|svg|math|iframe|video|audio|object|table|script)\b/i.test(s)) throw new Error('Περιεχόμενο πολυμέσων ή σύνθετης μορφοποίησης.');
       if (/<\/?[a-z][^>]*>/i.test(s)) throw new Error('Μορφοποίηση HTML που δεν υποστηρίζεται.');
       return s;

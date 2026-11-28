@@ -234,6 +234,7 @@ async function showMyBanks() {
 					
 					// Αποθήκευση της ενεργής προσωπικής τράπεζας
 						localStorage.setItem("quizlearn_active_bank", bank.id);
+						Storage.setFavoritesBank(bank.id);
 
 					// Ενημέρωση ονόματος ενεργής τράπεζας
 					const activeFile =
@@ -304,6 +305,7 @@ async function showMyBanks() {
 				try {
 
 					await QuizBanks.delete(bank.id);
+					localStorage.removeItem(`favorites:${bank.id}`);
 
 					// Αν διαγράφηκε η ενεργή τράπεζα,
 					// αφαιρούμε την αποθηκευμένη επιλογή.
@@ -496,6 +498,8 @@ async function restoreActiveBank() {
         window.QUESTIONS = [...bank.questions];
         window.quiz.originalQuestions = [...bank.questions];
         window.quiz.questions = [...bank.questions];
+		
+		Storage.setFavoritesBank(bank.id);
 
         const activeFile =
             document.getElementById("activeQuestionsFile");

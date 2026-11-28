@@ -14,7 +14,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     // Επιλογή τράπεζας πριν από την αρχικοποίηση
     const selected = await chooseStartupBank();
-    window.QUESTIONS = selected.questions;
+	window.QUESTIONS = selected.questions;
+	Storage.setFavoritesBank(selected.favoritesId);
     if (selected.id) {
         localStorage.setItem("quizlearn_active_bank", selected.id);
     } else {
@@ -372,14 +373,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
                     }
 
-                    if (
-                        !Array.isArray(importedQuestions) ||
-                        importedQuestions.length === 0
-                    ) {
-                        throw new Error(
-                            "Δεν βρέθηκε έγκυρος πίνακας QUESTIONS."
-                        );
-                    }
+					validateQuestions(importedQuestions);
 
                     const saveBank = confirm(
                         `Το αρχείο "${file.name}" περιέχει ` +
@@ -874,6 +868,61 @@ function updateDashboardProgress(percent) {
 
 }
 
+function validateQuestions(questions) {
+
+    if (!Array.isArray(questions) || !questions.length) {
+        throw new Error(
+            "Μη έγκυρη ή κενή τράπεζα ερωτήσεων."
+        );
+    }
+
+    questions.forEach((q, i) => {
+
+        if (
+            !q ||
+            typeof q.question !== "string" ||
+            !q.question.trim() ||
+            !Array.isArray(q.answers) ||
+            q.answers.length < 2 ||
+            !q.answers.every(a =>
+                typeof a === "string" && a.trim()
+            )
+        ) {
+            throw new Error(
+                `Ερώτηση ${i + 1}: Μη έγκυρη εκφώνηση ή επιλογές.`
+            );
+        }
+
+        if (
+            !Number.isInteger(q.correct) ||
+            q.correct < 0 ||
+            q.correct >= q.answers.length
+        ) {
+            throw new Error(
+                `Ερώτηση ${i + 1}: Μη έγκυρη σωστή απάντηση (correct).`
+            );
+        }
+
+    });
+
+    return questions;
+}
+
+function importedFavoritesId(questions) {
+
+    const text = JSON.stringify(
+        questions.map(q => [
+            q.id,
+            q.question,
+            q.answers,
+            q.correct
+        ])
+    );
+
+    return "import:" + text;
+
+}
+
 /* Επιλογή τράπεζας κατά την εκκίνηση */
 function chooseStartupBank() {
     const dialog = document.getElementById("startupBankDialog");
@@ -883,24 +932,29 @@ function chooseStartupBank() {
     const input = document.getElementById("startupBankFile");
     const list = document.getElementById("startupSavedBankList");
     const status = document.getElementById("startupBankStatus");
-    const validate = questions => {
-        if (!Array.isArray(questions) || !questions.length ||
-            !questions.every(q => q && typeof q.question === "string" &&
-                q.question.trim() && Array.isArray(q.answers) &&
-                q.answers.length >= 2 && q.answers.every(a => typeof a === "string") &&
-                Number.isInteger(q.correct) && q.correct >= 0 && q.correct < q.answers.length)) {
-            throw new Error("Μη έγκυρη ή κενή τράπεζα ερωτήσεων.");
-        }
-        return questions;
-    };
+    const validate = validateQuestions;
+	
     return new Promise(resolve => {
         let busy = false;
         const buttons = [defaultBtn, importBtn, savedBtn];
-        function finish(questions, name, id = null) {
-            validate(questions);
-            dialog.close();
-            resolve({questions, name, id});
-        }
+        
+		function finish(questions, name, id = null, favoritesId = null) {
+
+			validate(questions);
+
+			dialog.close();
+
+			resolve({
+				questions,
+				name,
+				id,
+				favoritesId:
+					favoritesId ??
+					id ??
+					importedFavoritesId(questions)
+			});
+
+		}
         async function run(action) {
             if (busy) return;
             busy = true;
@@ -920,7 +974,7 @@ function chooseStartupBank() {
                 if (!response.ok) throw new Error("Σφάλμα HTTP: " + response.status);
                 questions = await response.json();
             }
-            finish(questions, "Τράπεζα QuizLearn");
+            finish(questions, "Τράπεζα QuizLearn", null, "default");
         }));
         importBtn.addEventListener("click", () => { input.value = ""; input.click(); });
         input.addEventListener("change", () => run(async () => {

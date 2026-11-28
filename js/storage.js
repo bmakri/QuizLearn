@@ -8,6 +8,7 @@ class StorageManager {
     constructor() {
 
         this.KEY = "B1TPE_QUIZ_DATA";
+		this.favoritesKey = "favorites:default";
 
         this.defaultData = {
 
@@ -292,11 +293,17 @@ class StorageManager {
 	/* ==========================================
 	   Favorites
 	========================================== */
+	
+	setFavoritesBank(bankId) {
 
+		this.favoritesKey = `favorites:${bankId}`;
+
+	}
+	
 	getFavorites() {
 
 		return JSON.parse(
-			localStorage.getItem("favorites") || "[]"
+			localStorage.getItem(this.favoritesKey) || "[]"
 		);
 
 	}
@@ -316,7 +323,7 @@ class StorageManager {
 			favorites.push(id);
 
 			localStorage.setItem(
-				"favorites",
+				this.favoritesKey,
 				JSON.stringify(favorites)
 			);
 
@@ -326,13 +333,12 @@ class StorageManager {
 
 	removeFavorite(id) {
 
-		const favorites =
-			this.getFavorites().filter(
-				item => item !== id
-			);
+		const favorites = this.getFavorites().filter(
+			item => item !== id
+		);
 
 		localStorage.setItem(
-			"favorites",
+			this.favoritesKey,
 			JSON.stringify(favorites)
 		);
 
@@ -356,7 +362,7 @@ class StorageManager {
 
 	clearFavorites() {
 
-		localStorage.removeItem("favorites");
+		localStorage.removeItem(this.favoritesKey);
 
 	}
 
