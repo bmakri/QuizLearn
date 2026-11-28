@@ -847,15 +847,24 @@
 
 
 
-<!-- MathJax -->
+<!-- MathJax 4.1.3: αρθρωτή φόρτωση -->
 <script>
-window.MathJax = {
-    tex: {
-        inlineMath: [['\\(', '\\)']],
-        displayMath: [['\\[', '\\]']]
-    }
+window.createMathJaxConfig = function (fontPath) {
+    return {
+        loader: { load: ['input/tex', 'output/chtml'] },
+        tex: {
+            inlineMath: [['\\(', '\\)']],
+            displayMath: [['\\[', '\\]']]
+        },
+        output: { fontPath },
+        startup: { typeset: false }
+    };
 };
+window.MathJax = window.createMathJaxConfig(
+    new URL('./libs/mathjax/mathjax-newcm-font', document.baseURI).href
+);
 </script>
+
 <script type="application/json" id="defaultQuestionsBank">
 [
   {
