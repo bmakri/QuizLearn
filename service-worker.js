@@ -1,5 +1,187 @@
-const CACHE_NAME = "quiz-v2.1.0-r4";
+
+const CACHE_NAME = "quiz-v2.1.0-r5";
 const CACHE_PREFIX = "quiz-";
+
+const MATHJAX_PATH = "./libs/mathjax/";
+const FONT_PATH = MATHJAX_PATH + "mathjax-newcm-font/";
+
+// ==============================
+// MATHJAX 4.1.3
+// Βασικά αρχεία βιβλιοθήκης
+// ==============================
+
+const MATHJAX_CORE = [
+    "core.js",
+    "loader.js",
+    "startup.js",
+    "input/asciimath.js",
+    "input/mml.js",
+    "input/mml/entities.js",
+    "input/mml/extensions/mml3.js",
+    "input/tex-base.js",
+    "input/tex.js",
+    "output/chtml.js",
+    "output/svg.js",
+    "mml-chtml-nofont.js",
+    "mml-chtml.js",
+    "mml-svg-nofont.js",
+    "mml-svg.js",
+    "tex-chtml-nofont.js",
+    "tex-chtml.js",
+    "tex-mml-chtml-nofont.js",
+    "tex-mml-chtml.js",
+    "tex-mml-svg-nofont.js",
+    "tex-mml-svg.js",
+    "tex-svg-nofont.js",
+    "tex-svg.js"
+].map(file => MATHJAX_PATH + file);
+
+// ==============================
+// Επεκτάσεις TeX
+// ==============================
+
+const TEX_EXTENSIONS = [
+    "action",
+    "ams",
+    "amscd",
+    "autoload",
+    "bbm",
+    "bboldx",
+    "bbox",
+    "begingroup",
+    "boldsymbol",
+    "braket",
+    "bussproofs",
+    "cancel",
+    "cases",
+    "centernot",
+    "color",
+    "colortbl",
+    "colorv2",
+    "configmacros",
+    "dsfont",
+    "empheq",
+    "enclose",
+    "extpfeil",
+    "fontsizev3",
+    "gensymb",
+    "html",
+    "mathtools",
+    "mhchem",
+    "newcommand",
+    "noerrors",
+    "noundefined",
+    "physics",
+    "require",
+    "setoptions",
+    "tagformat",
+    "texhtml",
+    "textcomp",
+    "textmacros",
+    "unicode",
+    "units",
+    "upgreek",
+    "verb"
+].map(name =>
+    MATHJAX_PATH + "input/tex/extensions/" + name + ".js"
+);
+
+// ==============================
+// Δυναμικοί πόροι γραμματοσειρών
+// ==============================
+
+const FONT_DYNAMIC = [
+    "PUA",
+    "accents-b-i",
+    "accents",
+    "arabic",
+    "arrows",
+    "braille-d",
+    "braille",
+    "calligraphic",
+    "cherokee",
+    "cyrillic-ss",
+    "cyrillic",
+    "devanagari",
+    "double-struck",
+    "fraktur",
+    "greek-ss",
+    "greek",
+    "hebrew",
+    "latin-b",
+    "latin-bi",
+    "latin-i",
+    "latin",
+    "marrows",
+    "math",
+    "monospace-ex",
+    "monospace-l",
+    "monospace",
+    "mshapes",
+    "phonetics-ss",
+    "phonetics",
+    "sans-serif-b",
+    "sans-serif-bi",
+    "sans-serif-ex",
+    "sans-serif-i",
+    "sans-serif-r",
+    "sans-serif",
+    "script",
+    "shapes",
+    "symbols-b-i",
+    "symbols",
+    "variants"
+].map(name =>
+    FONT_PATH + "chtml/dynamic/" + name + ".js"
+);
+
+// ==============================
+// Γραμματοσειρές WOFF2
+// ==============================
+
+const FONT_WOFF2 = [
+    "ab", "abi", "ai", "ar", "arl",
+    "b-a", "b", "bi", "br", "brd", "brk",
+    "c", "cb", "ch", "chb", "chbi", "chi",
+    "cy", "cyb", "cybi", "cyi",
+    "cyss", "cyssb", "cyssbi", "cyssi",
+    "ds", "dv", "em", "f", "fb",
+    "gk", "gkb", "gkbi", "gki",
+    "gkss", "gkssb", "gkssbi", "gkssi",
+    "he", "heb", "hebi", "hei",
+    "i", "lb", "li", "lib", "lo", "lr", "lt",
+    "m", "mar", "mi", "ml", "mm",
+    "msh", "mx", "n", "ob", "os",
+    "ph", "phb", "phbi", "phi",
+    "phss", "phssb", "phssbi", "phssi",
+    "pu", "pub", "pubi", "pui",
+    "rb", "s", "s3", "s4", "s5", "s6", "s7",
+    "sb", "sh", "shb", "shbi", "shi", "so",
+    "ss", "ssb", "ssbi", "ssbix", "ssbx",
+    "ssi", "ssix", "sslb", "ssli",
+    "sslib", "sslr", "ssx",
+    "sy", "syb", "sybi", "syi",
+    "u-a", "u", "v", "vx", "zero"
+].map(name =>
+    FONT_PATH + "chtml/woff2/mjx-ncm-" +
+    name + ".woff2"
+);
+
+// ==============================
+// Συνολικοί πόροι MathJax
+// ==============================
+
+const MATHJAX_ASSETS = [
+    ...MATHJAX_CORE,
+    ...TEX_EXTENSIONS,
+    FONT_PATH + "chtml.js",
+    ...FONT_DYNAMIC,
+    ...FONT_WOFF2
+];
+
+// ==============================
+// Αρχεία εφαρμογής
+// ==============================
 
 const ASSETS = [
     "./",
@@ -16,12 +198,16 @@ const ASSETS = [
     "./manifest.json",
     "./icons/favicon.png",
     "./icons/icon-192.png",
-    "./icons/icon-512.png"
+    "./icons/icon-512.png",
+    "./icons/logo.webp",
+    "./libs/mammoth/mammoth.browser.min.js",
+    ...MATHJAX_ASSETS
 ];
 
 // ==============================
 // INSTALL
 // Αποθήκευση βασικών αρχείων
+// και τοπικών βιβλιοθηκών
 // ==============================
 
 self.addEventListener("install", (event) => {
