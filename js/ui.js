@@ -841,57 +841,76 @@ class UIManager {
 	   MathJax
 	========================================== */
 
-	renderMath(element = null) {
+renderMath(element = null) {
 
-		const targets = element ? [element] : undefined;
-	
-		// Αν το MathJax είναι ήδη έτοιμο, κάνε typeset αμέσως
-		if (window.MathJax?.typesetPromise) {
-	
-			MathJax.typesetPromise(targets).catch(err => {
-				console.error("MathJax error:", err);
-			});
-	
-			return;
-		}
-	
-		// Αν ήδη φορτώνεται, περίμενε την ίδια φόρτωση
-		if (window.mathJaxLoading) {
-	
-			window.mathJaxLoading.then(() => {
-				MathJax.typesetPromise(targets).catch(err => {
-					console.error("MathJax error:", err);
-				});
-			});
-	
-			return;
-		}
-	
-		// Lazy loading του MathJax
-		window.mathJaxLoading = new Promise((resolve, reject) => {
-	
-			const script = document.createElement("script");
-	
-			script.id = "MathJax-script";
-			script.src =
-				"https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js";
-	
-			script.async = true;
-	
-			script.onload = () => resolve();
-			script.onerror = () => reject(
-				new Error("Αποτυχία φόρτωσης MathJax")
-			);
-	
-			document.head.appendChild(script);
-		});
-	
-		window.mathJaxLoading
-			.then(() => MathJax.typesetPromise(targets))
-			.catch(err => {
-				console.error("MathJax error:", err);
-			});
-	}
+    const targets = element ? [element] : undefined;
+
+    // Φόρτωση βιβλιοθήκης από συγκεκριμένη διαδρομή
+    const loadScript = (src) => new Promise((resolve, reject) => {
+
+        const script = document.createElement("script");
+
+        script.id = "MathJax-script";
+        script.src = src;
+        script.async = true;
+
+        script.onload = async () => {
+            try {
+                await window.MathJax.startup.promise;
+                resolve();
+            } catch (error) {
+                reject(error);
+            }
+        };
+
+        script.onerror = () => {
+            script.remove();
+            const error = new Error("Αποτυχία φόρτωσης: " + src);
+            error.scriptLoadFailed = true;
+            reject(error);
+        };
+
+        document.head.appendChild(script);
+    });
+
+    // Μία κοινή διαδικασία φόρτωσης
+    if (!window.mathJaxLoading) {
+
+        window.mathJaxLoading = window.MathJax?.typesetPromise
+
+            ? Promise.resolve()
+
+            : loadScript("./libs/mathjax/startup.js")
+
+                .catch(error => {
+                    if (!error.scriptLoadFailed) throw error;
+
+                    console.warn(
+                        "MathJax: φόρτωση από CDN"
+                    );
+
+                    window.MathJax = window.createMathJaxConfig(
+                        "https://cdn.jsdelivr.net/npm/@mathjax/mathjax-newcm-font@4.1.3"
+                    );
+
+					return loadScript(
+						"https://cdn.jsdelivr.net/npm/mathjax@4.1.3/startup.js"
+					);
+                })
+
+                .catch(error => {
+                    window.mathJaxLoading = null;
+                    throw error;
+                });
+    }
+
+    window.mathJaxLoading
+        .then(() => MathJax.typesetPromise(targets))
+        .catch(error => {
+            console.error("MathJax error:", error);
+        });
+}
+
 
     /* ==========================================
        Hint
