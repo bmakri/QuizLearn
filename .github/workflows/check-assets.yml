@@ -1,0 +1,70 @@
+
+name: Verify QuizLearn r5 assets
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-assets:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify cached assets
+        run: |
+          node <<'EOF'
+          const fs = require('fs');
+          const vm = require('vm');
+
+          const source = fs.readFileSync(
+              'service-worker-r5-test.js',
+              'utf8'
+          );
+
+          const context = {
+              self: {
+                  addEventListener: () => {}
+              }
+          };
+
+          vm.createContext(context);
+
+          vm.runInContext(
+              source + '\nthis.assetList = ASSETS;',
+              context
+          );
+
+          const assets = context.assetList;
+          let found = 0;
+          let missing = 0;
+
+          for (const asset of assets) {
+              const path = asset === './'
+                  ? './index.html'
+                  : asset;
+
+              if (fs.existsSync(path) &&
+                  fs.statSync(path).isFile()) {
+                  console.log('PASS: ' + asset);
+                  found++;
+              } else {
+                  console.error('MISSING: ' + asset);
+                  missing++;
+              }
+          }
+
+          console.log('\n========================');
+          console.log('Total assets: ' + assets.length);
+          console.log('Found: ' + found);
+          console.log('Missing: ' + missing);
+          console.log('========================');
+
+          if (missing > 0) {
+              process.exit(1);
+          }
+          EOF
