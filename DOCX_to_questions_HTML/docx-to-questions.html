@@ -48,6 +48,10 @@ th{position:sticky;top:0;background:white}
 .preview{margin-top:16px;max-height:390px;overflow:auto;border:1px solid #e0e5eb;border-radius:12px}
 .small{font-size:12px;color:#697386}
 @media(max-width:760px){.grid{grid-template-columns:1fr}}
+#pickerBtn:focus-visible {
+    outline: 3px solid #1d4ed8;
+    outline-offset: 4px;
+}
 </style>
 
 
@@ -57,9 +61,10 @@ th{position:sticky;top:0;background:white}
 <div class="card">
 
 <div class="toolbar">
-<label class="filebtn primary">📂 Επιλογή DOCX
+<button type="button" id="pickerBtn" class="filebtn primary">
+    📂 Επιλογή DOCX
+</button>
 <input id="picker" type="file" accept=".docx" multiple>
-</label>
 <button id="clear">🗑 Καθαρισμός</button>
 <button id="download" class="primary" disabled>💾 Δημιουργία JSON</button>
 <button id="downloadXML" class="primary" disabled>Δημιουργία XML για Open eClass</button>
@@ -120,7 +125,12 @@ th{position:sticky;top:0;background:white}
 </div>
 <div class="panel">
 <h2>Έλεγχος</h2>
-<div id="summary" class="status">Περιμένω τα αρχεία DOCX.</div>
+<div id="summary"
+     class="status"
+     role="alert"
+     aria-atomic="true">
+    Περιμένω τα αρχεία DOCX.
+</div>
 <div class="small" style="margin-top:10px">
 Αναγνωρίζονται: αριθμημένες ερωτήσεις, A–B / A–C / A–D, Hint, Difficulty και Answer Key.
 Η σειρά των DOCX καθορίζει το chapter.
@@ -154,6 +164,11 @@ if (typeof window.mammoth === "undefined") {
 <script src="../js/qti.js"></script>
 <script>
 const picker=document.getElementById('picker');
+const pickerBtn=document.getElementById('pickerBtn');
+
+pickerBtn.addEventListener('click', () => {
+    picker.click();
+});
 const filesEl=document.getElementById('files');
 const summary=document.getElementById('summary');
 const tbody=document.getElementById('tbody');
@@ -254,8 +269,8 @@ function renderMeta(){
     const tr=document.createElement('tr');
     tr.innerHTML=`
       <td>${html(m.name)}</td>
-      <td><input class="metaChapter" data-i="${i}" type="number" min="1" value="${m.chapter}" style="width:75px;padding:7px"></td>
-      <td><input class="metaCategory" data-i="${i}" value="${html(m.category)}" style="min-width:260px;width:100%;padding:7px"></td>
+		<td><input class="metaChapter" data-i="${i}" type="number" min="1" value="${m.chapter}" aria-label="Chapter για ${html(m.name)}" style="width:75px;padding:7px"></td>
+		<td><input class="metaCategory" data-i="${i}" value="${html(m.category)}" aria-label="Category για ${html(m.name)}" style="min-width:260px;width:100%;padding:7px"></td>
       <td>${m.count}</td>`;
     metaBody.appendChild(tr);
   });
@@ -279,7 +294,7 @@ function validCore(q){
 }
 function render(){
   filesEl.innerHTML='';
-  const sourceNames=[...new Set(parsed.map(x=>x.source))];
+  const sourceNames=[...new Set(fileMeta.map(x=>x.name))];
   if(!sourceNames.length) filesEl.innerHTML='<li class="small">Δεν έχουν επιλεγεί αρχεία.</li>';
   sourceNames.forEach(n=>{const li=document.createElement('li');li.textContent=n;filesEl.appendChild(li)});
 
@@ -312,11 +327,19 @@ function render(){
     downloadBtn.disabled = !parsed.every(validCore);
 	xmlBtn.disabled = !parsed.every(validCore);
   }else{
-    summary.className='status';
-    summary.textContent='Περιμένω αρχεία DOCX.';
+    if(fileMeta.length){
+        summary.className='status warn';
+        summary.textContent=
+            'Δεν αναγνωρίστηκαν ερωτήσεις στα επιλεγμένα αρχεία DOCX. ' +
+            'Ελέγξτε τη μορφοποίηση των ερωτήσεων σύμφωνα με το πρότυπο.';
+    }else{
+        summary.className='status';
+        summary.textContent='Περιμένω αρχεία DOCX.';
+    }
+
     downloadBtn.disabled=true;
     xmlBtn.disabled=true;
-  }
+}
 }
 
 function convertMathJax(text) {
@@ -423,6 +446,9 @@ downloadBtn.addEventListener('click', () => {
     a.click();
 
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+	summary.textContent =
+    `Δημιουργήθηκε το αρχείο ${fileName}. ` +
+    'Ξεκίνησε η λήψη του.';
 });
 
 xmlBtn.addEventListener('click',()=>{
@@ -430,6 +456,9 @@ xmlBtn.addEventListener('click',()=>{
  const name=prompt('Όνομα αρχείου XML:', 'questions-generated');
  if(name===null || !name.trim()) return;
  QuizQTI.download(JSON.parse(makeJSON()),name.trim().replace(/\.xml$/i,''));
+ summary.textContent =
+    'Δημιουργήθηκε το αρχείο XML για Open eClass. ' +
+    'Ξεκίνησε η λήψη του.';
 });
 render();
 </script>
