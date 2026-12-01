@@ -1,5 +1,5 @@
 
-name: Verify QuizLearn r5 assets
+name: Verify QuizLearn cached assets
 
 on:
   workflow_dispatch:
