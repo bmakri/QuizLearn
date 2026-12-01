@@ -5,6 +5,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>QuizLearn</title>
+<meta name="description" content="QuizLearn: Δωρεάν διαδικτυακή εφαρμογή εκπαιδευτικής αυτοαξιολόγησης με μελέτη, εξέταση, τυχαία εξάσκηση και δημιουργία τραπεζών ερωτήσεων.">
 <meta content="#2563eb" name="theme-color"/>
 <link href="manifest.json" rel="manifest"/>
 <link href="icons/favicon.png" rel="icon"/>
@@ -21,7 +22,12 @@
     <button type="button" id="startupDefaultBank">Προεπιλεγμένη τράπεζα QuizLearn</button>
     <button type="button" id="startupImportBank">Εισαγωγή τράπεζας (JSON ή XML)</button>
     <button type="button" id="startupSavedBanks">Οι τράπεζές μου</button>
-    <input type="file" id="startupBankFile" accept=".json,.xml" hidden>
+    <input type="file"
+       id="startupBankFile"
+       accept=".json,.xml"
+       aria-label="Επιλογή αρχείου τράπεζας ερωτήσεων"
+       hidden
+	 >
     <div id="startupSavedBankList" hidden></div>
     <p id="startupBankStatus"
 	   role="alert"
@@ -30,7 +36,7 @@
   </div>
 </dialog>
 
-<div id="app">
+<div id="app" role="main">
 
 
 
@@ -43,7 +49,7 @@
 <header class="dashboard-topbar">
 <div class="brand">
 <div class="hero-icon">
-    <img src="icons/logo.webp" alt="QuizLearn" width="105" height="105">
+    <img src="icons/logo.webp" alt="" width="105" height="105">
 </div>
 <div>
 <h1>QuizLearn</h1>
@@ -480,6 +486,7 @@
 						type="file"
 						id="questionsFileInput"
 						accept=".json,.xml"
+						aria-label="Εισαγωγή αρχείου τράπεζας ερωτήσεων"
 						hidden
 					>
 					
@@ -536,14 +543,12 @@
                 </div>
 
                 <label class="switch">
-                    <input
-                        type="checkbox"
-                        id="shuffleQuestionsSetting"
-						aria-label="Τυχαία σειρά ερωτήσεων"
-                        checked
-                    >
-                    <span class="slider"></span>
-                </label>
+					<input type="checkbox"
+						   id="shuffleQuestionsSetting"
+						   checked>
+					<span class="slider" aria-hidden="true"></span>
+					<span class="sr-only">Τυχαία σειρά ερωτήσεων</span>
+				</label>
             </div>
 
 
@@ -557,13 +562,11 @@
                 </div>
 
                 <label class="switch">
-                    <input
-                        type="checkbox"
-                        id="shuffleAnswersSetting"
-						aria-label="Τυχαία σειρά απαντήσεων"
-                    >
-                    <span class="slider"></span>
-                </label>
+					<input type="checkbox"
+						   id="shuffleAnswersSetting">
+					<span class="slider" aria-hidden="true"></span>
+					<span class="sr-only">Τυχαία σειρά απαντήσεων</span>
+				</label>
             </div>
 
 
@@ -577,14 +580,12 @@
                 </div>
 
                 <label class="switch">
-                    <input
-                        type="checkbox"
-                        id="soundsSetting"
-						aria-label="Ήχοι"
-                        checked
-                    >
-                    <span class="slider"></span>
-                </label>
+					<input type="checkbox"
+						   id="soundsSetting"
+						   checked>
+					<span class="slider" aria-hidden="true"></span>
+					<span class="sr-only">Ήχοι</span>
+				</label>
             </div>
 
 
@@ -598,14 +599,12 @@
                 </div>
 
                 <label class="switch">
-                    <input
-                        type="checkbox"
-                        id="timerSetting"
-						aria-label="Χρονόμετρο"
-                        checked
-                    >
-                    <span class="slider"></span>
-                </label>
+					<input type="checkbox"
+						   id="timerSetting"
+						   checked>
+					<span class="slider" aria-hidden="true"></span>
+					<span class="sr-only">Χρονόμετρο</span>
+				</label>
             </div>
 			
 			<!-- Ρυθμίσεις Εξέτασης -->
