@@ -23,7 +23,10 @@
     <button type="button" id="startupSavedBanks">Οι τράπεζές μου</button>
     <input type="file" id="startupBankFile" accept=".json,.xml" hidden>
     <div id="startupSavedBankList" hidden></div>
-    <p id="startupBankStatus" role="status" aria-live="polite"></p>
+    <p id="startupBankStatus"
+	   role="alert"
+	   aria-atomic="true">
+   </p>
   </div>
 </dialog>
 
@@ -130,9 +133,9 @@
 
 	<div class="quizTopBar">
 
-		<span class="homeLink">
+		<button type="button" class="homeLink">
 			🏠 Αρχική
-		</span>
+		</button>
 
 		<span class="breadcrumbSeparator">
 			›
@@ -232,6 +235,10 @@
 <p>Εδώ θα εμφανίζεται η επεξήγηση.</p>
 </div>
 
+<div id="answerStatus"
+     class="sr-only"
+     role="alert"
+     aria-atomic="true"></div>
 
 <!-- NAVIGATION -->
 <div class="quizButtons">
@@ -275,9 +282,9 @@
 	
 		<div class="quizTopBar">
 
-		<span class="homeLink">
-				🏠 Αρχική
-			</span>
+		<button type="button" class="homeLink">
+			🏠 Αρχική
+		</button>
 
 			<span class="breadcrumbSeparator">
 				›
@@ -346,9 +353,9 @@
 
         <div class="quizTopBar">
 
-            <span class="homeLink">
-                🏠 Αρχική
-            </span>
+            <button type="button" class="homeLink">
+				🏠 Αρχική
+			</button>
 
             <span class="breadcrumbSeparator">
                 ›
@@ -425,9 +432,9 @@
 
         <div class="quizTopBar">
 
-            <span class="homeLink">
-                🏠 Αρχική
-            </span>
+            <button type="button" class="homeLink">
+				🏠 Αρχική
+			</button>
 
             <span class="breadcrumbSeparator">
                 ›
@@ -532,6 +539,7 @@
                     <input
                         type="checkbox"
                         id="shuffleQuestionsSetting"
+						aria-label="Τυχαία σειρά ερωτήσεων"
                         checked
                     >
                     <span class="slider"></span>
@@ -552,6 +560,7 @@
                     <input
                         type="checkbox"
                         id="shuffleAnswersSetting"
+						aria-label="Τυχαία σειρά απαντήσεων"
                     >
                     <span class="slider"></span>
                 </label>
@@ -571,6 +580,7 @@
                     <input
                         type="checkbox"
                         id="soundsSetting"
+						aria-label="Ήχοι"
                         checked
                     >
                     <span class="slider"></span>
@@ -591,6 +601,7 @@
                     <input
                         type="checkbox"
                         id="timerSetting"
+						aria-label="Χρονόμετρο"
                         checked
                     >
                     <span class="slider"></span>
@@ -676,9 +687,9 @@
 
         <div class="quizTopBar">
 
-            <span class="homeLink" id="generatorHomeLink">
-                🏠 Αρχική
-            </span>
+            <button type="button" class="homeLink" id="generatorHomeLink">
+				🏠 Αρχική
+			</button>
 			<span class="breadcrumbSeparator">›</span>
 
 			<button
