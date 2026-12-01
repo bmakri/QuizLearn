@@ -576,9 +576,21 @@ button:disabled:hover {
 }
 
 .homeLink{
+    appearance:none;
+    background:transparent;
+    border:0;
+    padding:0;
+    font:inherit;
+    text-align:inherit;
     color:#2563eb;
     cursor:pointer;
     transition:.2s;
+}
+
+.homeLink:focus-visible{
+    outline:2px solid #1d4ed8;
+    outline-offset:3px;
+    border-radius:3px;
 }
 
 .homeLink:hover{
@@ -682,6 +694,11 @@ button:disabled:hover {
     opacity: 0;
     width: 0;
     height: 0;
+}
+
+.switch input:focus-visible + .slider {
+    outline: 3px solid #1d4ed8;
+    outline-offset: 4px;
 }
 
 .slider {
@@ -1189,6 +1206,26 @@ button:disabled:hover {
     background: #fee2e2 !important;
     color: #991b1b !important;
     border-color: #ef4444 !important;
+}
+
+/* Λεκτική επισήμανση σωστής και λανθασμένης απάντησης */
+
+.answer-btn.correct::after {
+    content: "✓ Σωστή απάντηση";
+    display: block;
+    margin-top: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #166534;
+}
+
+.answer-btn.wrong::after {
+    content: "✗ Λανθασμένη απάντηση";
+    display: block;
+    margin-top: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #991b1b;
 }
 
 /* =====================================================
@@ -1843,4 +1880,74 @@ button:disabled:hover {
     display: block;
     width: 100%;
     text-align: left !important;
+}
+/* Κείμενο ορατό μόνο στους αναγνώστες οθόνης */
+.sr-only {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+/* ==========================================
+   Dashboard - Mobile improvements
+========================================== */
+
+@media (max-width: 640px) {
+
+    .dashboard-shell {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 12px;
+    grid-template-columns: minmax(0, 1fr);
+    border-radius: 20px;
+}
+
+    .dashboard-overview {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .quick-actions {
+        width: 100%;
+        gap: 6px;
+        justify-content: space-between;
+    }
+
+    .quick-actions button {
+        flex: 1;
+        min-width: 0;
+        max-width: 48px;
+        padding: 0;
+        font-size: 20px;
+    }
+
+    .dashboard-stats-grid,
+    .dashboard-menu {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .stat-card {
+        min-width: 0;
+        padding: 10px 6px;
+        flex-wrap: wrap;
+        white-space: normal;
+    }
+
+    .stat-card small {
+        font-size: .75rem;
+    }
+
+    .dashboard-footer {
+        font-size: .8rem;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+    }
 }
