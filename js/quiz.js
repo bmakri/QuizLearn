@@ -618,6 +618,17 @@ class QuizEngine {
 
 		});
 
+				// Ανακοίνωση αποτελέσματος για αναγνώστες οθόνης
+		const answerStatus =
+			document.getElementById("answerStatus");
+
+		if (answerStatus) {
+			answerStatus.textContent =
+				`Ερώτηση ${this.currentQuestion + 1}: ` +
+				(this.selectedAnswer === q.correct
+					? "Σωστή απάντηση."
+					: "Λανθασμένη απάντηση.");
+		}
 		if (this.selectedAnswer === q.correct) {
 
 			this.score++;
@@ -788,11 +799,11 @@ class QuizEngine {
 		// απαντημένη ερώτηση, προχωράμε αμέσως.
 		//
 		// Αν είναι νέα απάντηση, κρατάμε το
-		// υπάρχον feedback delay των 1200 ms.
+		// υπάρχον feedback delay των 5000 ms.
 		// ------------------------------------------
 
 		const nextDelay =
-			alreadyAnswered ? 0 : 1200;
+			alreadyAnswered ? 0 : 5000;
 
 
 		setTimeout(() => {
