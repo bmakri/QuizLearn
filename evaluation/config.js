@@ -1,3 +1,3 @@
 window.EVALUATION_CONFIG = {
-    grafisUrl: "https://grafis.sch.gr/index.php/apps/forms/s/zQ3MpfDWpLQNcTT36rNAtL3f"
+    grafisUrl: "https://grafis.sch.gr/index.php/apps/forms/s/Zo4tcr3KLPje76dPa2rmZX48"
 };
