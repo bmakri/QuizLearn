@@ -165,12 +165,15 @@ class UIManager {
     ========================================== */
 
 	   hideAllScreens() {
+	this.dashboard?.classList.add("hidden");
+	this.quizScreen?.classList.add("hidden");
+	this.favoritesScreen?.classList.add("hidden");
+	this.statisticsScreen?.classList.add("hidden");
+	this.settingsScreen?.classList.add("hidden");
 
-		this.dashboard?.classList.add("hidden");
-		this.quizScreen?.classList.add("hidden");
-		this.favoritesScreen?.classList.add("hidden");
-		this.statisticsScreen?.classList.add("hidden");
-		this.settingsScreen?.classList.add("hidden");
+	document.getElementById("examDetailsScreen")
+		?.classList.add("hidden");
+
 
 		// Απόκρυψη της Δημιουργίας Quiz
 		document.getElementById("generatorScreen")?.classList.add("hidden");
@@ -345,9 +348,43 @@ class UIManager {
 	   Screen Title
 	========================================== */
 
+	
 	updateScreenTitle(mode) {
 
+		const isExam = mode === "exam";
+
+		// Απόκρυψη βαθμολογίας στην εξέταση
+
+		this.scoreLabel?.classList.toggle(
+			"hidden",
+			isExam
+		);
+
+		// Απόκρυψη κουμπιού υπόδειξης
+
+		this.hintButton?.classList.toggle(
+			"hidden",
+			isExam
+		);
+
+		// Απόκρυψη εκπαιδευτικής ανατροφοδότησης
+
+		if (isExam) {
+
+			this.hideHint();
+
+			this.hideFeedback();
+
+			const answerStatus =
+				document.getElementById("answerStatus");
+
+			if (answerStatus) {
+				answerStatus.textContent = "";
+			}
+		}
+
 		let title = "📚 Μελέτη";
+
 
 		switch (mode) {
 
@@ -501,40 +538,291 @@ class UIManager {
 
 	}
 
-   if (resultIcon && resultTitle && resultMessage) {
 
-		if (percent >= 60) {
+	if (resultIcon && resultTitle && resultMessage) {
 
-			resultIcon.textContent = "🏆";
+		const mode = window.quiz?.quizMode ?? "study";
 
-			resultTitle.textContent = "Συγχαρητήρια!";
+		// Ουδέτερο χρώμα για τις μαθησιακές λειτουργίες
 
-			resultMessage.innerHTML =
-				"✅ Περάσατε το Quiz";
+		resultMessage.style.color = "#2563eb";
 
-			resultMessage.style.color = "#16a34a";
+		switch (mode) {
 
-		} else {
+			case "exam":
 
-			resultIcon.textContent = "📚";
+				if (percent >= 60) {
 
-			resultTitle.textContent =
-				"Δεν περάσατε το Quiz";
+					resultIcon.textContent = "🏆";
+					resultTitle.textContent =
+						"Περάσατε την εξέταση";
+					resultMessage.textContent =
+						"✅ Συγχαρητήρια!";
+					resultMessage.style.color = "#16a34a";
 
-			resultMessage.innerHTML =
-				"❌ Δοκιμάστε ξανά";
+				} else {
 
-			resultMessage.style.color = "#dc2626";
+					resultIcon.textContent = "📚";
+					resultTitle.textContent =
+						"Δεν περάσατε την εξέταση";
+					resultMessage.textContent =
+						"❌ Δοκιμάστε ξανά!";
+					resultMessage.style.color = "#dc2626";
 
+				}
+
+				break;
+
+			case "random":
+
+				resultIcon.textContent = "🎯";
+				resultTitle.textContent =
+					"Ολοκλήρωση Quiz";
+				resultMessage.textContent =
+					"Δες την επίδοσή σου!";
+
+				break;
+
+			case "favorites":
+
+				resultIcon.textContent = "⭐";
+				resultTitle.textContent =
+					"Ολοκλήρωση εξάσκησης";
+				resultMessage.textContent =
+					"Συνέχισε την εξάσκησή σου!";
+
+				break;
+
+
+			case "review":
+
+				resultIcon.textContent = "🔄";
+				resultTitle.textContent =
+					"Ολοκλήρωση επανάληψης";
+				resultMessage.textContent =
+					"Αξιοποίησε όσα έμαθες!";
+
+				break;
+
+			case "study":
+			default:
+
+				resultIcon.textContent = "📚";
+				resultTitle.textContent =
+					"Ολοκλήρωση Μελέτης";
+				resultMessage.textContent =
+					"Συνέχισε τη μαθησιακή σου προσπάθεια!";
+
+				break;
 		}
-
 	}
-   
+
+
+	const examDetailsButton =
+		document.getElementById("examDetailsBtn");
+
+	examDetailsButton?.classList.toggle(
+		"hidden",
+		window.quiz?.quizMode !== "exam" ||
+		!window.quiz?.finished
+	);
    
    this.showResult();
 
 }
-	
+
+/* ==========================================
+   Exam Details
+========================================== */
+
+showExamDetails(quiz) {
+
+    if (
+        !quiz ||
+        quiz.quizMode !== "exam" ||
+        !quiz.finished
+    ) return;
+
+    const screen =
+        document.getElementById("examDetailsScreen");
+
+    const summary =
+        document.getElementById("examDetailsSummary");
+
+    const list =
+        document.getElementById("examDetailsList");
+
+    const title =
+        document.getElementById("examDetailsTitle");
+
+    if (!screen || !summary || !list) return;
+
+    const total = quiz.questions.length;
+
+    const percent = total
+        ? Math.round((quiz.score / total) * 100)
+        : 0;
+
+    /* Συγκεντρωτικά αποτελέσματα */
+
+    summary.textContent =
+        `Τελική βαθμολογία: ${quiz.score}/${total} (${percent}%)`;
+
+    const counts = document.createElement("div");
+
+    counts.textContent =
+        `Σωστές: ${quiz.correctAnswers.length} · ` +
+        `Λάθος: ${quiz.wrongAnswers.length} · ` +
+        `Παραλείψεις: ${quiz.skippedQuestions.length}`;
+
+    summary.appendChild(counts);
+
+    /* Καθαρισμός προηγούμενης προβολής */
+
+    list.replaceChildren();
+
+    /* Βοηθητική μέθοδος δημιουργίας παραγράφων */
+
+    const addLine = (parent, label, value) => {
+
+        const p = document.createElement("p");
+
+        const strong = document.createElement("strong");
+
+        strong.textContent = label + " ";
+
+        p.append(
+            strong,
+            document.createTextNode(String(value ?? ""))
+        );
+
+        parent.appendChild(p);
+
+    };
+
+    /* Αναλυτική παρουσίαση ερωτήσεων */
+
+    quiz.questions.forEach((question, index) => {
+
+        const selected = quiz.userAnswers[index];
+
+        const skipped =
+            selected === undefined || selected === null;
+
+        const correct =
+            !skipped && selected === question.correct;
+
+        const item = document.createElement("article");
+
+        item.className = "exam-detail-item " +
+            (skipped
+                ? "is-skipped"
+                : correct
+                    ? "is-correct"
+                    : "is-wrong");
+
+        /* Αριθμός ερώτησης */
+
+        const heading = document.createElement("h3");
+
+        heading.textContent = `Ερώτηση ${index + 1}`;
+
+        item.appendChild(heading);
+
+        /* Εκφώνηση */
+
+        const questionText = document.createElement("p");
+
+        questionText.textContent = question.question;
+
+        item.appendChild(questionText);
+
+        /* Κατάσταση απάντησης */
+
+        const status = document.createElement("p");
+
+        status.className = "exam-detail-status";
+
+        status.textContent = skipped
+            ? "⏭ Αναπάντητη ερώτηση"
+            : correct
+                ? "✓ Σωστή απάντηση"
+                : "✗ Λανθασμένη απάντηση";
+
+        item.appendChild(status);
+
+        /* Απάντηση χρήστη */
+
+        addLine(
+            item,
+            "Η απάντησή σας:",
+            skipped
+                ? "Δεν δόθηκε απάντηση."
+                : question.answers[selected]
+        );
+
+        /* Σωστή απάντηση */
+
+        addLine(
+            item,
+            "Σωστή απάντηση:",
+            question.answers[question.correct]
+        );
+
+        /* Επεξήγηση */
+
+        if (question.explanation) {
+
+            const explanation =
+                document.createElement("div");
+
+            explanation.className =
+                "exam-detail-explanation";
+
+            addLine(
+                explanation,
+                "Επεξήγηση:",
+                question.explanation
+            );
+
+            item.appendChild(explanation);
+
+        }
+
+        list.appendChild(item);
+
+    });
+
+    /* Εμφάνιση οθόνης */
+
+    this.hideAllScreens();
+
+    screen.classList.remove("hidden");
+
+    this.renderMath(list);
+
+    window.scrollTo(0, 0);
+
+    title?.focus();
+
+}
+
+
+/* Επιστροφή στα αποτελέσματα */
+
+showExamResultsAgain() {
+
+    this.hideAllScreens();
+
+    this.showResult();
+
+    document.getElementById("examDetailsBtn")
+        ?.focus();
+
+}
+
+
+
 	    /* ==========================================
        Toast
     ========================================== */
@@ -1040,6 +1328,298 @@ renderMath(element = null) {
         }
 
     }
+
+/* ==========================================
+   Accessible Application Dialogs
+========================================== */
+
+showMessage(message, type = "info", options = {}) {
+
+    const display = () => new Promise(resolve => {
+
+        const dialog =
+            document.getElementById("appDialog");
+
+        const title =
+            document.getElementById("appDialogTitle");
+
+        const messageElement =
+            document.getElementById("appDialogMessage");
+
+        const icon =
+            document.getElementById("appDialogIcon");
+
+        const okButton =
+            document.getElementById("appDialogOk");
+
+        const cancelButton =
+            document.getElementById("appDialogCancel");
+
+        const inputGroup =
+            document.getElementById("appDialogInputGroup");
+
+        const input =
+            document.getElementById("appDialogInput");
+
+        const categories = {
+            error: {
+                title: "Σφάλμα",
+                icon: "✖"
+            },
+            success: {
+                title: "Επιτυχία",
+                icon: "✓"
+            },
+            warning: {
+                title: "Προειδοποίηση",
+                icon: "⚠"
+            },
+            info: {
+                title: "Ενημέρωση",
+                icon: "ℹ"
+            },
+            confirm: {
+                title: "Επιβεβαίωση",
+                icon: "?"
+            },
+            prompt: {
+                title: "Εισαγωγή κειμένου",
+                icon: "✎"
+            }
+        };
+
+        const category =
+            categories[type] || categories.info;
+
+        const isConfirm = type === "confirm";
+
+        const isPrompt = type === "prompt";
+
+        /* Στοιχείο επαναφοράς εστίασης */
+
+        const previousFocus =
+            options.returnFocus || document.activeElement;
+
+        /* Περιεχόμενο διαλόγου */
+
+        dialog.dataset.type = type;
+
+        title.textContent =
+            options.title || category.title;
+
+        icon.textContent = category.icon;
+
+        messageElement.textContent = message;
+
+        /* Ρύθμιση πεδίου εισαγωγής */
+
+        inputGroup.hidden = !isPrompt;
+
+        input.disabled = !isPrompt;
+
+        input.value = isPrompt
+            ? (options.defaultValue ?? "")
+            : "";
+
+        /* Ρύθμιση κουμπιών */
+
+        cancelButton.hidden = !(isConfirm || isPrompt);
+
+        okButton.textContent = options.okText ||
+            (isConfirm || isPrompt
+                ? "Επιβεβαίωση"
+                : "Εντάξει");
+
+        dialog.returnValue = "cancel";
+
+        /* Κλείσιμο με Escape */
+
+        const handleCancel = event => {
+
+            event.preventDefault();
+
+            dialog.close("cancel");
+
+        };
+
+        dialog.addEventListener(
+            "cancel",
+            handleCancel
+        );
+
+        /* Επιβεβαίωση με Enter στο πεδίο */
+
+        const handleInputKey = event => {
+
+            if (event.key === "Enter" &&
+                !event.isComposing) {
+
+                event.preventDefault();
+
+                dialog.close("ok");
+
+            }
+
+        };
+
+        if (isPrompt) {
+
+            input.addEventListener(
+                "keydown",
+                handleInputKey
+            );
+
+        }
+
+        /* Κλείσιμο και επαναφορά εστίασης */
+
+        dialog.addEventListener("close", () => {
+
+            dialog.removeEventListener(
+                "cancel",
+                handleCancel
+            );
+
+            input.removeEventListener(
+                "keydown",
+                handleInputKey
+            );
+
+            const confirmed =
+                dialog.returnValue === "ok";
+
+            const result = isPrompt
+                ? (confirmed ? input.value : null)
+                : confirmed;
+
+            /* Επαναφορά πεδίου εισαγωγής */
+
+            input.value = "";
+
+            input.disabled = true;
+
+            inputGroup.hidden = true;
+
+            /* Επαναφορά εστίασης */
+
+            if (
+                previousFocus instanceof HTMLElement &&
+                previousFocus.isConnected &&
+                previousFocus.getClientRects().length &&
+                !previousFocus.disabled
+            ) {
+                previousFocus.focus();
+            }
+
+            resolve(result);
+
+        }, { once: true });
+
+        /* Άνοιγμα διαλόγου */
+
+        dialog.showModal();
+
+        /* Αυτόματη μεταφορά εστίασης */
+
+        if (isPrompt) {
+
+            input.focus();
+
+            input.select();
+
+        } else if (isConfirm) {
+
+            cancelButton.focus();
+
+        } else {
+
+            okButton.focus();
+
+        }
+
+    });
+
+    /* Διαδοχική εμφάνιση μηνυμάτων */
+
+    const pending = (
+        this.dialogQueue || Promise.resolve()
+    ).then(display);
+
+    this.dialogQueue = pending.catch(() => {});
+
+    return pending;
+
+}
+
+/* ==========================================
+   Message Categories
+========================================== */
+
+error(message, options = {}) {
+
+    return this.showMessage(
+        message, "error", options
+    );
+
+}
+
+success(message, options = {}) {
+
+    return this.showMessage(
+        message, "success", options
+    );
+
+}
+
+warning(message, options = {}) {
+
+    return this.showMessage(
+        message, "warning", options
+    );
+
+}
+
+info(message, options = {}) {
+
+    return this.showMessage(
+        message, "info", options
+    );
+
+}
+
+showConfirm(message, options = {}) {
+
+    return this.showMessage(
+        message, "confirm", options
+    );
+
+}
+
+showPrompt(message, options = {}) {
+
+    return this.showMessage(
+        message, "prompt", options
+    );
+
+}
+
+/* ==========================================
+   Import Error - Compatibility
+========================================== */
+
+showImportError(message) {
+
+    return this.error(message, {
+
+        title: "Σφάλμα εισαγωγής",
+
+        returnFocus: document.getElementById(
+            "selectQuestionsFileBtn"
+        )
+
+    });
+
+}
 
 
     /* ==========================================

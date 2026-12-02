@@ -10,14 +10,59 @@ const QuizQTI = (() => {
       return `<item title="${i+1}" ident="${id}">\n<presentation>${material(q.question)}</presentation>\n<response_lid rcardinality="Single" rtiming="No"><render_choice>\n` + q.answers.map((a,j)=>`<response_label ident="${id}answer${j+1}">${material(a)}</response_label>`).join('\n') + '\n</render_choice></response_lid>\n<resprocessing>\n' + q.answers.map((a,j)=>`<respcondition><conditionvar><varequal>${id}answer${j+1}</varequal></conditionvar><setvar action="Set">${j===q.correct?1:0}</setvar><displayfeedback feedbacktype="Response" linkrefid="${id}feedback${j+1}"/></respcondition>`).join('\n') + '\n</resprocessing>\n' + q.answers.map((a,j)=>`<itemfeedback ident="${id}feedback${j+1}" view="Candidate">${material(j===q.correct?q.explanation:(hints?q.hint:''))}</itemfeedback>`).join('\n') + '\n</item>';
     }).join('\n') + '\n</questestinterop>\n';
   }
-  function download(questions,name) {
-    try {
-      const hints = confirm('Να χρησιμοποιηθούν οι υποδείξεις ως ανατροφοδότηση λανθασμένων απαντήσεων; (Ακύρωση: μόνο ανατροφοδότηση σωστών απαντήσεων.)');
-      const xml = build(questions,hints);
-      const url = URL.createObjectURL(new Blob([xml],{type:'application/xml;charset=utf-8'}));
-      const a = document.createElement('a'); a.href=url; a.download=(name||'QuizLearn').replace(/[\\/:*?"<>|]/g,'_')+'_Open_eClass.xml'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000);
-    } catch(e) { alert(e.message); }
-  }
+  async function download(questions, name) {
+
+		try {
+
+			const hints = await UI.showConfirm(
+				"Να χρησιμοποιηθούν οι υποδείξεις ως ανατροφοδότηση λανθασμένων απαντήσεων;\n\n" +
+				"Επιβεβαίωση: ανατροφοδότηση σωστών και λανθασμένων απαντήσεων.\n\n" +
+				"Ακύρωση: μόνο ανατροφοδότηση σωστών απαντήσεων.",
+				{ title: "Εξαγωγή για Open eClass" }
+			);
+
+			const xml = build(questions, hints);
+
+			const url = URL.createObjectURL(
+				new Blob([xml], {
+					type: "application/xml;charset=utf-8"
+				})
+			);
+
+			const a = document.createElement("a");
+
+			a.href = url;
+
+			a.download =
+				(name || "QuizLearn")
+					.replace(/[\\/:*?"<>|]/g, "_") +
+				"_Open_eClass.xml";
+
+			document.body.appendChild(a);
+
+			a.click();
+
+			a.remove();
+
+			setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+			await UI.success(
+				`Δημιουργήθηκε το αρχείο "${a.download}".\n\n` +
+				`Ερωτήσεις: ${questions.length}\n` +
+				"Ξεκίνησε η λήψη του αρχείου.",
+				{ title: "Επιτυχής εξαγωγή XML" }
+			);
+
+		} catch (e) {
+
+			await UI.error(e.message, {
+				title: "Σφάλμα εξαγωγής XML"
+			});
+
+		}
+
+	}
+  
   function parse(xml) {
     if (/<!ENTITY\b|<!DOCTYPE[^>]*\[/i.test(xml)) throw new Error('Μη υποστηριζόμενες δηλώσεις XML.');
     const doc = new DOMParser().parseFromString(xml,'application/xml');

@@ -36,6 +36,8 @@ class QuizEngine {
 		this.originalQuestions = [];
 
         this.finished = false;
+		
+		this.submittingExam = false;
 
         const settings = Storage.getSettings();
 
@@ -164,21 +166,25 @@ class QuizEngine {
 
     attachEvents() {
 
-        this.homeLinks.forEach(link => {
+	this.homeLinks.forEach(link => {
 
-			link.addEventListener("click", () => {
+		link.addEventListener("click", async () => {
 
-				const ok = UI.confirm(
-					"Θέλετε να επιστρέψετε στην Αρχική;"
-				);
+			const ok = await UI.showConfirm(
+				"Θέλετε να επιστρέψετε στην Αρχική;",
+				{
+					title: "Επιστροφή στην Αρχική",
+					returnFocus: link
+				}
+			);
 
-				if (!ok) return;
+			if (!ok) return;
 
-				UI.showDashboard();
-
-			});
+			UI.showDashboard();
 
 		});
+
+	});
 		
 		if (this.nextButton) {
 
@@ -219,6 +225,26 @@ class QuizEngine {
 			});
 
 		}
+			
+		// Αναλυτική προβολή απαντήσεων εξέτασης
+
+			document.getElementById("examDetailsBtn")
+				?.addEventListener("click", () => {
+
+					UI.showExamDetails(this);
+
+				});
+
+
+			// Επιστροφή στα αποτελέσματα εξέτασης
+
+			document.getElementById("backToExamResultsBtn")
+				?.addEventListener("click", () => {
+
+					UI.showExamResultsAgain();
+
+			});
+
 		
 		if (UI.hintButton) {
 
@@ -387,7 +413,9 @@ class QuizEngine {
 			this.userAnswers[this.currentQuestion];
 
 		this.answerLocked =
-			savedAnswer !== undefined;
+			this.quizMode === "exam"
+				? this.finished
+				: savedAnswer !== undefined;
 
 		this.selectedAnswer =
 			savedAnswer !== undefined
@@ -505,10 +533,10 @@ class QuizEngine {
 		UI.renderMath(this.answersElement);
 
 
+
 		// ------------------------------------------
-		// Previous / Next FIX
-		// Επαναφορά ήδη απαντημένης ερώτησης
-		// χωρίς νέα βαθμολόγηση
+		// Επαναφορά αποθηκευμένης απάντησης
+		// ανάλογα με τη λειτουργία του Quiz
 		// ------------------------------------------
 
 		if (savedAnswer !== undefined) {
@@ -518,14 +546,18 @@ class QuizEngine {
 					".answer-btn"
 				);
 
+			const examInProgress =
+				this.quizMode === "exam" &&
+				!this.finished;
+
 			buttons.forEach(btn => {
 
 				const index =
 					Number(btn.dataset.index);
 
-				btn.disabled = true;
+				btn.disabled = !examInProgress;
 
-				// Η επιλογή που είχε κάνει ο χρήστης
+				// Εμφάνιση της επιλογής του χρήστη
 
 				if (index === savedAnswer) {
 
@@ -533,38 +565,51 @@ class QuizEngine {
 
 				}
 
-				// Η σωστή απάντηση
+				// Ανατροφοδότηση μόνο εκτός
+				// ενεργής εξέτασης
 
-				if (index === q.correct) {
+				if (!examInProgress) {
 
-					btn.classList.add("correct");
+					if (index === q.correct) {
 
-				}
+						btn.classList.add("correct");
 
-				// Αν η επιλογή του χρήστη ήταν λάθος
+					}
 
-				if (
-					index === savedAnswer &&
-					savedAnswer !== q.correct
-				) {
+					if (
+						index === savedAnswer &&
+						savedAnswer !== q.correct
+					) {
 
-					btn.classList.add("wrong");
+						btn.classList.add("wrong");
+
+					}
 
 				}
 
 			});
 
-			this.showExplanation();
+			if (!examInProgress) {
+
+				this.showExplanation();
+
+			}
 
 		}
+
 
 		this.updateFavoriteButton();
 	}
 
 
+
 	selectAnswer(index, button) {
 
-		if (this.answerLocked) return;
+		if (
+			this.answerLocked ||
+			this.finished ||
+			this.submittingExam
+		) return;
 
 		this.selectedAnswer = index;
 
@@ -580,11 +625,59 @@ class QuizEngine {
 		});
 
 		button.classList.add("selected");
+
+		// ==========================================
+		// EXAM MODE
+		// Καταχώριση χωρίς βαθμολόγηση
+		// ==========================================
+
+		if (this.quizMode === "exam") {
+
+			const question =
+				this.questions[this.currentQuestion];
+
+			if (!question) return;
+
+			const alreadyAnswered =
+				this.userAnswers[
+					this.currentQuestion
+				] !== undefined;
+
+			this.userAnswers[
+				this.currentQuestion
+			] = index;
+
+			if (!alreadyAnswered) {
+
+				this.answeredQuestions++;
+
+			}
+
+			// Αφαίρεση από τις παραλείψεις
+
+			this.skippedQuestions =
+				this.skippedQuestions.filter(
+					id => id !== question.id
+				);
+
+			UI.updateExamCounters(
+				this.answeredQuestions,
+				this.skippedQuestions.length
+			);
+
+			UI.updateExamButtons(
+				this.answeredQuestions,
+				this.skippedQuestions.length
+			);
+
+		}
 	}
 
 
 	checkAnswer() {
-		
+
+		if (this.quizMode === "exam") return;
+
 		this.answerLocked = true;
 
 		const q =
@@ -707,10 +800,12 @@ class QuizEngine {
 	
 	showHint() {
 
-		const q =
-			this.questions[this.currentQuestion];
+    if (this.quizMode === "exam") return;
 
-		if (!q) return;
+    const q =
+        this.questions[this.currentQuestion];
+
+    if (!q) return;
 
 		if (
 			!UI.hintBox.classList.contains("hidden")
@@ -734,7 +829,13 @@ class QuizEngine {
 	}
 
 
+
 	showExplanation() {
+
+		if (
+			this.quizMode === "exam" &&
+			!this.finished
+		) return;
 
 		const q =
 			this.questions[this.currentQuestion];
@@ -745,70 +846,40 @@ class QuizEngine {
 			q.explanation ?? ""
 		);
 	}
-	
+
 	
     /* ==========================================
        Επόμενη ερώτηση
        Previous / Next FIX
     ========================================== */
 
-    nextQuestion() {
-		
-		if (this.finished) return;
+
+	async nextQuestion() {
+
+		if (
+			this.finished ||
+			this.submittingExam
+		) return;
 
 		if (this.selectedAnswer === null) {
 
-			UI.alert(
-				"Επίλεξε μία απάντηση."
+			await UI.warning(
+				"Επίλεξε μία απάντηση.",
+				{
+					title: "Επιλογή απάντησης",
+					returnFocus: this.nextButton
+				}
 			);
 
 			return;
 		}
 
+		// ==========================================
+		// EXAM MODE
+		// Πλοήγηση χωρίς βαθμολόγηση
+		// ==========================================
 
-		// ------------------------------------------
-		// Ελέγχουμε αν η συγκεκριμένη ερώτηση
-		// έχει ήδη βαθμολογηθεί.
-		// ------------------------------------------
-
-		const alreadyAnswered =
-			this.userAnswers[
-				this.currentQuestion
-			] !== undefined;
-
-
-		// ------------------------------------------
-		// Βαθμολογούμε ΜΟΝΟ την πρώτη φορά.
-		// ------------------------------------------
-
-		if (!alreadyAnswered) {
-
-			this.answeredQuestions++;
-
-			this.userAnswers[
-				this.currentQuestion
-			] = this.selectedAnswer;
-
-			this.checkAnswer();
-
-		}
-
-
-		// ------------------------------------------
-		// Αν επιστρέψαμε με Previous σε ήδη
-		// απαντημένη ερώτηση, προχωράμε αμέσως.
-		//
-		// Αν είναι νέα απάντηση, κρατάμε το
-		// υπάρχον feedback delay των 5000 ms.
-		// ------------------------------------------
-
-		const nextDelay =
-			alreadyAnswered ? 0 : 5000;
-
-
-		setTimeout(() => {
-
-			this.selectedAnswer = null;
+		if (this.quizMode === "exam") {
 
 			if (
 				this.currentQuestion <
@@ -824,9 +895,54 @@ class QuizEngine {
 			}
 			else {
 
-			if (this.quizMode === "exam") {
+				await this.submitExam();
 
-				this.submitExam();
+			}
+
+			return;
+		}
+
+		// ==========================================
+		// STUDY / RANDOM / REVIEW / FAVORITES
+		// Άμεση εκπαιδευτική ανατροφοδότηση
+		// ==========================================
+
+		const alreadyAnswered =
+			this.userAnswers[
+				this.currentQuestion
+			] !== undefined;
+
+		if (!alreadyAnswered) {
+
+			this.answeredQuestions++;
+
+			this.userAnswers[
+				this.currentQuestion
+			] = this.selectedAnswer;
+
+			this.checkAnswer();
+
+		}
+
+		const nextDelay =
+			alreadyAnswered ? 0 : 5000;
+
+		setTimeout(() => {
+
+			if (this.finished) return;
+
+			if (
+				this.currentQuestion <
+				this.questions.length - 1
+			) {
+
+				this.selectedAnswer = null;
+
+				this.currentQuestion++;
+
+				this.renderQuestion();
+
+				this.updateProgress();
 
 			}
 			else {
@@ -835,15 +951,16 @@ class QuizEngine {
 
 			}
 
-		}
-			
 		}, nextDelay);
 	}
 
 
-	skipQuestion() {
+	async skipQuestion() {
 
-		if (this.finished) return;
+		if (
+			this.finished ||
+			this.submittingExam
+		) return;
 
 		const question =
 			this.questions[this.currentQuestion];
@@ -862,8 +979,12 @@ class QuizEngine {
 
 		if (alreadyAnswered) {
 
-			UI.toast(
-				"Η ερώτηση έχει ήδη απαντηθεί."
+			await UI.warning(
+				"Η ερώτηση έχει ήδη απαντηθεί.",
+				{
+					title: "Μη επιτρεπτή παράλειψη",
+					returnFocus: this.skipButton
+				}
 			);
 
 			return;
@@ -889,8 +1010,12 @@ class QuizEngine {
 					this.EXAM_MAX_SKIPS
 			) {
 
-				UI.toast(
-					`Έχετε ήδη παραλείψει ${this.EXAM_MAX_SKIPS} ερωτήσεις. Πρέπει να απαντήσετε σε αυτή την ερώτηση.`
+				await UI.warning(
+					`Έχετε ήδη παραλείψει ${this.EXAM_MAX_SKIPS} ερωτήσεις. Πρέπει να απαντήσετε σε αυτή την ερώτηση.`,
+					{
+						title: "Όριο παραλείψεων",
+						returnFocus: this.skipButton
+					}
 				);
 
 				return;
@@ -943,7 +1068,7 @@ class QuizEngine {
 
 			if (this.quizMode === "exam") {
 
-				this.submitExam();
+				await this.submitExam();
 
 			}
 			else {
@@ -974,11 +1099,15 @@ class QuizEngine {
 
 	previousQuestion() {
 
-		if (this.currentQuestion <= 0) {
+    if (
+        this.finished ||
+        this.submittingExam ||
+        this.currentQuestion <= 0
+    ) {
 
-			return;
+        return;
 
-		}
+    }
 
 		this.currentQuestion--;
 
@@ -1089,8 +1218,72 @@ class QuizEngine {
 			}, 1000);
 	}
 
+	
+	/* ==========================================
+	   Τελική βαθμολόγηση εξέτασης
+	========================================== */
+
+	gradeExam() {
+
+		this.score = 0;
+
+		this.answeredQuestions = 0;
+
+		this.correctAnswers = [];
+
+		this.wrongAnswers = [];
+
+		this.skippedQuestions = [];
+
+		this.questions.forEach((question, index) => {
+
+			const answer =
+				this.userAnswers[index];
+
+			// Αναπάντητη ερώτηση
+
+			if (answer === undefined || answer === null) {
+
+				this.skippedQuestions.push(
+					question.id
+				);
+
+				return;
+
+			}
+
+			this.answeredQuestions++;
+
+			// Σωστή απάντηση
+
+			if (answer === question.correct) {
+
+				this.score++;
+
+				this.correctAnswers.push(
+					question.id
+				);
+
+			}
+			else {
+
+				// Λανθασμένη απάντηση
+
+				this.wrongAnswers.push(
+					question.id
+				);
+
+			}
+
+		});
+
+	}
+
 
 	finishQuiz() {
+
+		// Προστασία από διπλή ολοκλήρωση
+		if (this.finished) return;
 
 		this.finished = true;
 		
@@ -1192,63 +1385,74 @@ class QuizEngine {
 	/* ==========================================
 		Submit Exam
 	========================================== */
+	async submitExam() {
 
-	submitExam() {
+		if (this.finished || this.submittingExam) return;
 
-		if (this.finished) return;
+		this.submittingExam = true;
 
+		try {
 
-		// ------------------------------------------
-		// Έλεγχος ελάχιστου αριθμού απαντήσεων
-		// ------------------------------------------
+			// ------------------------------------------
+			// Έλεγχος ελάχιστου αριθμού απαντήσεων
+			// ------------------------------------------
 
-		if (
-			this.answeredQuestions <
-			this.EXAM_REQUIRED_ANSWERS
-		) {
+			if (
+				this.answeredQuestions <
+				this.EXAM_REQUIRED_ANSWERS
+			) {
 
-			UI.toast(
-				`Πρέπει να απαντήσετε σε τουλάχιστον ${this.EXAM_REQUIRED_ANSWERS} ερωτήσεις πριν υποβάλετε την εξέταση.`
+				await UI.warning(
+					`Πρέπει να απαντήσετε σε τουλάχιστον ${this.EXAM_REQUIRED_ANSWERS} ερωτήσεις πριν υποβάλετε την εξέταση.`,
+					{
+						title: "Ελάχιστος αριθμός απαντήσεων"
+					}
+				);
+
+				return;
+			}
+
+			// ------------------------------------------
+			// Στοιχεία εξέτασης
+			// ------------------------------------------
+
+			const answered =
+				this.answeredQuestions;
+
+			const skipped =
+				this.questions.length - answered;
+
+			// ------------------------------------------
+			// Επιβεβαίωση υποβολής
+			// ------------------------------------------
+
+			const ok = await UI.showConfirm(
+				`Έχετε απαντήσει σε ${answered} από τις ${this.EXAM_QUESTION_COUNT} ερωτήσεις.\n` +
+				`Παραλείψεις: ${skipped}.\n\n` +
+				`Θέλετε να υποβάλετε την εξέταση;`,
+				{
+					title: "Υποβολή εξέτασης",
+					okText: "Υποβολή"
+				}
 			);
 
-			return;
-		}
+			if (!ok || this.finished) {
+				return;
+			}
 
+			// ------------------------------------------
+			// Οριστική υποβολή
+			// ------------------------------------------
 
-		// ------------------------------------------
-		// Στοιχεία εξέτασης
-		// ------------------------------------------
+			this.gradeExam();
 
-		const answered =
-			this.answeredQuestions;
+			this.finishQuiz();
 
-		const skipped =
-			this.skippedQuestions.length;
-			
+		} finally {
 
-
-		// ------------------------------------------
-		// Επιβεβαίωση υποβολής
-		// ------------------------------------------
-
-		const ok = UI.confirm(
-			`Έχετε απαντήσει σε ${answered} από τις ${this.EXAM_QUESTION_COUNT} ερωτήσεις.\n` +
-			`Παραλείψεις: ${skipped}.\n\n` +
-			`Θέλετε να υποβάλετε την εξέταση;`
-		);
-
-		if (!ok) {
-
-			return;
+			this.submittingExam = false;
 
 		}
-
-
-		// ------------------------------------------
-		// Οριστική υποβολή
-		// ------------------------------------------
-
-		this.finishQuiz();
 	}
 
 
@@ -1280,9 +1484,23 @@ class QuizEngine {
 	}
 	
 	
+	
 	restartQuiz() {
 
-		UI.hideResult();
+		// Νέα προσπάθεια μετά από εξέταση
+
+		if (this.quizMode === "exam") {
+
+			UI.hideResult();
+
+			this.startExam();
+
+			return;
+
+		}
+
+    UI.hideResult();
+
 
 		const settings =
 			Storage.getSettings();
@@ -1326,7 +1544,11 @@ class QuizEngine {
 	}
 
 
-	startReview() {
+	
+	async startReview() {
+
+		const isExamReview =
+			this.quizMode === "exam";
 
 		// IDs ερωτήσεων για επανάληψη
 
@@ -1351,8 +1573,12 @@ class QuizEngine {
 
 		if (reviewIds.length === 0) {
 
-			UI.alert(
-				"Δεν υπάρχουν λάθος ή παραλειφθείσες ερωτήσεις."
+			await UI.info(
+				"Δεν υπάρχουν λάθος ή παραλειφθείσες ερωτήσεις.",
+				{
+					title: "Επανάληψη ερωτήσεων",
+					returnFocus: this.reviewButton
+				}
 			);
 
 			return;
@@ -1372,9 +1598,26 @@ class QuizEngine {
 				.filter(Boolean);
 
 		
-		this.quizMode = "review";
 		
+		this.quizMode =
+			isExamReview ? "exam" : "review";
+
+		// Προσαρμογή ορίων επαναληπτικής εξέτασης
+
+		if (isExamReview) {
+
+			this.EXAM_QUESTION_COUNT =
+				this.questions.length;
+
+			this.EXAM_REQUIRED_ANSWERS =
+				this.questions.length;
+
+			this.EXAM_MAX_SKIPS = 0;
+
+		}
+
 		this.resetQuizState();
+
 
 		UI.hideResult();
 
@@ -1388,9 +1631,19 @@ class QuizEngine {
 
 		this.renderQuestion();
 
+				
 		this.updateProgress();
 
 		this.updateScore();
+
+		if (isExamReview) {
+
+			UI.updateExamCounters(0, 0);
+
+			UI.updateExamButtons(0, 0);
+
+		}
+
 	}
 
 
@@ -1398,7 +1651,7 @@ class QuizEngine {
 	   Favorites Quiz
 	========================================== */
 
-	startFavoritesQuiz() {
+	async startFavoritesQuiz() {
 
 		this.quizMode = "favorites";
 
@@ -1407,8 +1660,11 @@ class QuizEngine {
 
 		if (favoriteIds.length === 0) {
 
-			UI.alert(
-				"Δεν υπάρχουν αγαπημένες ερωτήσεις."
+			await UI.info(
+				"Δεν υπάρχουν αγαπημένες ερωτήσεις.",
+				{
+					title: "Αγαπημένες ερωτήσεις"
+				}
 			);
 
 			return;

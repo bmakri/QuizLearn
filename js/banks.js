@@ -215,7 +215,7 @@ async function showMyBanks() {
 			openBtn.type = "button";
 			openBtn.className = "secondaryButton";
 					
-			openBtn.addEventListener("click", () => {
+			openBtn.addEventListener("click", async () => {
 
 				try {
 					if (!Array.isArray(bank.questions) ||
@@ -260,15 +260,24 @@ async function showMyBanks() {
 						manageButton.textContent = "📂 Διαχείριση";
 					}
 
-					alert(
+					await UI.success(
 						`Η τράπεζα "${bank.name}" ενεργοποιήθηκε.\n\n` +
-						`Ερωτήσεις: ${bank.questions.length}`
+						`Ερωτήσεις: ${bank.questions.length}`,
+						{
+							title: "Ενεργοποίηση τράπεζας",
+							returnFocus: manageButton
+						}
 					);
 
-				} catch (error) {
-					console.error("Σφάλμα ανοίγματος τράπεζας:", error);
-					alert(error.message);
-				}
+					} catch (error) {
+
+						console.error("Σφάλμα ανοίγματος τράπεζας:", error);
+
+						await UI.error(error.message, {
+							title: "Σφάλμα ενεργοποίησης τράπεζας"
+						});
+
+					}
 
 			});
 
@@ -277,9 +286,34 @@ async function showMyBanks() {
             exportBtn.textContent = "Εξαγωγή JSON";
             exportBtn.type = "button";
 
-            exportBtn.addEventListener("click", () => {
-                QuizBanks.exportJSON(bank);
-            });       
+            exportBtn.addEventListener("click", async () => {
+
+				try {
+
+					QuizBanks.exportJSON(bank);
+
+					await UI.success(
+						`Δημιουργήθηκε το αρχείο "${bank.name}.json".\n\n` +
+						`Ερωτήσεις: ${bank.questions.length}\n` +
+						"Ξεκίνησε η λήψη του αρχείου.",
+						{
+							title: "Επιτυχής εξαγωγή JSON",
+							returnFocus: exportBtn
+						}
+					);
+
+				} catch (error) {
+
+					console.error("Σφάλμα εξαγωγής JSON:", error);
+
+					await UI.error(error.message, {
+						title: "Σφάλμα εξαγωγής JSON",
+						returnFocus: exportBtn
+					});
+
+				}
+
+			});       
 			
 			const qtiBtn = document.createElement("button");
             qtiBtn.type = "button";
@@ -295,9 +329,13 @@ async function showMyBanks() {
 
 			deleteBtn.addEventListener("click", async () => {
 
-				const confirmed = confirm(
+				const confirmed = await UI.showConfirm(
 					`Θέλεις να διαγράψεις την τράπεζα "${bank.name}";\n\n` +
-					`Η διαγραφή είναι οριστική.`
+					`Η διαγραφή είναι οριστική.`,
+					{
+						title: "Διαγραφή τράπεζας",
+						returnFocus: deleteBtn
+					}
 				);
 
 				if (!confirmed) return;
@@ -305,42 +343,54 @@ async function showMyBanks() {
 				try {
 
 					await QuizBanks.delete(bank.id);
+
 					localStorage.removeItem(`favorites:${bank.id}`);
 
-					// Αν διαγράφηκε η ενεργή τράπεζα,
-					// αφαιρούμε την αποθηκευμένη επιλογή.
 					const activeBankId =
 						localStorage.getItem("quizlearn_active_bank");
-					
-				if (activeBankId === bank.id) {
 
-					// Αφαίρεση της ενεργής προσωπικής τράπεζας
-					localStorage.removeItem("quizlearn_active_bank");
+					if (activeBankId === bank.id) {
 
-					alert(
-						`Η ενεργή τράπεζα "${bank.name}" διαγράφηκε.\n\n` +
-						`Η εφαρμογή θα επανεκκινήσει για να επιλέξεις άλλη τράπεζα.`
-					);
+						localStorage.removeItem("quizlearn_active_bank");
 
-					window.location.reload();
-					return;
-				}
+						await UI.success(
+							`Η ενεργή τράπεζα "${bank.name}" διαγράφηκε.\n\n` +
+							`Η εφαρμογή θα επανεκκινήσει για να επιλέξεις άλλη τράπεζα.`,
+							{ title: "Διαγραφή ενεργής τράπεζας" }
+						);
 
+						window.location.reload();
+
+						return;
+
+					}
 
 					// Ανανέωση της λίστας
 					await showMyBanks();
 
-					alert(`Η τράπεζα "${bank.name}" διαγράφηκε.`);
+					await UI.success(
+						`Η τράπεζα "${bank.name}" διαγράφηκε.`,
+						{
+							title: "Επιτυχής διαγραφή",
+							returnFocus: document.getElementById("openMyBanksBtn")
+						}
+					);
 
 				} catch (error) {
 
 					console.error("Σφάλμα διαγραφής:", error);
-					alert("Δεν ήταν δυνατή η διαγραφή της τράπεζας.");
+
+					await UI.error(
+						"Δεν ήταν δυνατή η διαγραφή της τράπεζας.",
+						{
+							title: "Σφάλμα διαγραφής",
+							returnFocus: document.getElementById("openMyBanksBtn")
+						}
+					);
 
 				}
 
 			});
-			
 			
 			const renameBtn = document.createElement("button");
 
@@ -350,9 +400,14 @@ async function showMyBanks() {
 
 			renameBtn.addEventListener("click", async () => {
 
-				const newName = prompt(
+				const newName = await UI.showPrompt(
 					"Δώσε το νέο όνομα της τράπεζας:",
-					bank.name
+					{
+						title: "Μετονομασία τράπεζας",
+						defaultValue: bank.name,
+						okText: "Μετονομασία",
+						returnFocus: renameBtn
+					}
 				);
 
 				if (newName === null) return;
@@ -360,8 +415,17 @@ async function showMyBanks() {
 				const trimmedName = newName.trim();
 
 				if (!trimmedName) {
-					alert("Το όνομα δεν μπορεί να είναι κενό.");
+
+					await UI.warning(
+						"Το όνομα δεν μπορεί να είναι κενό.",
+						{
+							title: "Μη έγκυρο όνομα",
+							returnFocus: renameBtn
+						}
+					);
+
 					return;
+
 				}
 
 				if (trimmedName === bank.name) return;
@@ -376,13 +440,23 @@ async function showMyBanks() {
 					);
 
 					if (duplicate) {
-						alert("Υπάρχει ήδη τράπεζα με αυτό το όνομα.");
+
+						await UI.warning(
+							"Υπάρχει ήδη τράπεζα με αυτό το όνομα.",
+							{
+								title: "Διπλότυπο όνομα τράπεζας",
+								returnFocus: renameBtn
+							}
+						);
+
 						return;
+
 					}
 
 					await QuizBanks.rename(bank.id, trimmedName);
 
 					// Ενημέρωση του ονόματος της ενεργής τράπεζας
+
 					const activeBankId =
 						localStorage.getItem("quizlearn_active_bank");
 
@@ -392,27 +466,45 @@ async function showMyBanks() {
 							document.getElementById("activeQuestionsFile");
 
 						if (activeFile) {
+
 							activeFile.textContent = trimmedName;
 							activeFile.title = trimmedName;
+
 						}
 
 					}
 
+					// Ανανέωση της λίστας τραπεζών
+
 					await showMyBanks();
 
-					alert(
-						`Η τράπεζα μετονομάστηκε σε "${trimmedName}".`
+					await UI.success(
+						`Η τράπεζα μετονομάστηκε σε "${trimmedName}".`,
+						{
+							title: "Επιτυχής μετονομασία",
+							returnFocus: document.getElementById(
+								"openMyBanksBtn"
+							)
+						}
 					);
 
 				} catch (error) {
 
 					console.error("Σφάλμα μετονομασίας:", error);
-					alert("Η μετονομασία απέτυχε: " + error.message);
+
+					await UI.error(
+						"Η μετονομασία απέτυχε: " + error.message,
+						{
+							title: "Σφάλμα μετονομασίας",
+							returnFocus: document.getElementById(
+								"openMyBanksBtn"
+							)
+						}
+					);
 
 				}
 
-			});
-			
+			});		
 			
 			const bankActions = document.createElement("div");
 			bankActions.className = "bank-actions";
@@ -437,10 +529,23 @@ async function showMyBanks() {
             list.appendChild(card);
         });
 
-    } catch (error) {
-        console.error(error);
-        list.textContent = "Σφάλμα φόρτωσης τραπεζών.";
-    }
+		} catch (error) {
+
+			console.error("Σφάλμα φόρτωσης τραπεζών:", error);
+
+			list.textContent = "Σφάλμα φόρτωσης τραπεζών.";
+
+			await UI.error(
+				"Δεν ήταν δυνατή η φόρτωση των αποθηκευμένων τραπεζών.",
+				{
+					title: "Σφάλμα φόρτωσης τραπεζών",
+					returnFocus: document.getElementById(
+						"openMyBanksBtn"
+					)
+				}
+			);
+
+		}
 }
 
 

@@ -327,9 +327,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 
                 if (!/\.(json|xml)$/i.test(file.name)) {
 
-                    alert(
-                        "Παρακαλώ επιλέξτε αρχείο .json ή .xml"
-                    );
+                    await UI.warning(
+						"Παρακαλώ επιλέξτε αρχείο .json ή .xml"
+					);
 
                     questionsFileInput.value = "";
 
@@ -364,22 +364,23 @@ document.addEventListener("DOMContentLoaded", async () => {
                             throw new Error(report);
                         }
 
-                        if (!confirm(report + "\n\nΣυνέχεια στην αποθήκευση;")) {
-
-                            questionsFileInput.value = "";
-
-                            return;
-                        }
-
-                    }
+                        if (!(await UI.showConfirm(
+							report + "\n\nΣυνέχεια στην αποθήκευση;",
+							{ title: "Αναφορά συμβατότητας XML" }
+						))) {
+							questionsFileInput.value = "";
+								return;
+						}
+					}
 
 					validateQuestions(importedQuestions);
 
-                    const saveBank = confirm(
-                        `Το αρχείο "${file.name}" περιέχει ` +
-                        `${importedQuestions.length} ερωτήσεις.\n\n` +
-                        `Θέλεις να αποθηκευτεί στις «Τράπεζές μου»;`
-                    );
+                    const saveBank = await UI.showConfirm(
+						`Το αρχείο "${file.name}" περιέχει ` +
+						`${importedQuestions.length} ερωτήσεις.\n\n` +
+						`Θέλεις να αποθηκευτεί στις «Τράπεζές μου»;`,
+						{ title: "Αποθήκευση τράπεζας" }
+					);
 
                     if (saveBank) {
 
@@ -398,24 +399,26 @@ document.addEventListener("DOMContentLoaded", async () => {
 
                         if (duplicateBank) {
 
-                            const createCopy = confirm(
-                                `Υπάρχει ήδη τράπεζα με όνομα "${bankName}".\n\n` +
-                                `Θέλεις να δημιουργήσεις δεύτερη τράπεζα με το ίδιο όνομα;`
-                            );
+							const createCopy = await UI.showConfirm(
+								`Υπάρχει ήδη τράπεζα με όνομα "${bankName}".\n\n` +
+								`Θέλεις να δημιουργήσεις δεύτερη τράπεζα με το ίδιο όνομα;`,
+								{ title: "Διπλότυπη τράπεζα" }
+							);
 
-                            if (!createCopy) {
+							if (!createCopy) {
 
-                                alert(
-                                    "Η αποθήκευση ακυρώθηκε."
-                                );
+								await UI.info(
+									"Η αποθήκευση ακυρώθηκε."
+								);
 
-                                questionsFileInput.value = "";
+								questionsFileInput.value = "";
 
-                                return;
-                            }
+								return;
 
-                        }
+							}
 
+						}
+						
                         await QuizBanks.save(
                             bankName,
                             importedQuestions
@@ -435,14 +438,24 @@ document.addEventListener("DOMContentLoaded", async () => {
                         `Ελέγχθηκε το αρχείο ${file.name} - ${importedQuestions.length} ερωτήσεις`
                     );
 
-                    alert(
-                        saveBank
-                            ? `Το αρχείο "${file.name}" αποθηκεύτηκε στις «Τράπεζές μου».\n\n` +
-                              `Ερωτήσεις: ${importedQuestions.length}\n` +
-                              `Η ενεργή τράπεζα δεν άλλαξε.`
-                            : `Το αρχείο "${file.name}" ελέγχθηκε, αλλά δεν αποθηκεύτηκε.\n\n` +
-                              `Η ενεργή τράπεζα δεν άλλαξε.`
-                    );
+                    if (saveBank) {
+
+					await UI.success(
+						`Το αρχείο "${file.name}" αποθηκεύτηκε στις «Τράπεζές μου».\n\n` +
+						`Ερωτήσεις: ${importedQuestions.length}\n` +
+						`Η ενεργή τράπεζα δεν άλλαξε.`,
+						{ title: "Επιτυχής αποθήκευση" }
+					);
+
+					} else {
+
+						await UI.info(
+							`Το αρχείο "${file.name}" ελέγχθηκε, αλλά δεν αποθηκεύτηκε.\n\n` +
+							`Η ενεργή τράπεζα δεν άλλαξε.`,
+							{ title: "Ολοκλήρωση ελέγχου" }
+						);
+
+					}
 
                     questionsFileInput.value = "";
 
@@ -453,10 +466,10 @@ document.addEventListener("DOMContentLoaded", async () => {
                         error
                     );
 
-                    alert(
-                        "Η εισαγωγή ή η αποθήκευση του αρχείου απέτυχε.\n\n" +
-                        error.message
-                    );
+                    await UI.showImportError(
+						"Η εισαγωγή ή η αποθήκευση του αρχείου απέτυχε.\n\n" +
+						error.message
+					);
 
                     questionsFileInput.value = "";
 
@@ -530,46 +543,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     }
 
-    // ==========================================
-    // Επιστροφή από Δημιουργία Quiz στην Αρχική
-    // ==========================================
-
-    const generatorHomeLink =
-        document.getElementById(
-            "generatorHomeLink"
-        );
-
-    if (generatorHomeLink) {
-
-        generatorHomeLink.addEventListener(
-            "click",
-            () => {
-
-                document
-                    .querySelectorAll(".screen")
-                    .forEach(screen => {
-
-                        screen.classList.add("hidden");
-                        screen.classList.remove("active");
-
-                    });
-
-                const dashboard =
-                    document.getElementById(
-                        "dashboard"
-                    );
-
-                if (dashboard) {
-
-                    dashboard.classList.remove("hidden");
-                    dashboard.classList.add("active");
-
-                }
-
-            }
-        );
-
-    }
+ 
 
     // ==========================================
     // Επαναφορά προόδου
@@ -582,28 +556,29 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     if (resetProgressBtn) {
 
-        resetProgressBtn.addEventListener(
-            "click",
-            () => {
+		resetProgressBtn.addEventListener(
+			"click",
+			async () => {
 
-                const ok = UI.confirm(
-                    "Θέλεις να διαγράψεις όλα τα αποθηκευμένα στατιστικά και την πρόοδό σου;"
-                );
+				const ok = await UI.showConfirm(
+					"Θέλεις να διαγράψεις όλα τα αποθηκευμένα στατιστικά και την πρόοδό σου;",
+					{ title: "Επαναφορά προόδου" }
+				);
 
-                if (!ok) return;
+				if (!ok) return;
 
-                Storage.reset();
+				Storage.reset();
 
-                updateDashboard();
+				updateDashboard();
 
-                UI.alert(
-                    "Η πρόοδος και τα στατιστικά διαγράφηκαν."
-                );
+				await UI.success(
+					"Η πρόοδος και τα στατιστικά διαγράφηκαν."
+				);
 
-            }
-        );
+			}
+		);
 
-    }
+	}
 
     // ==========================================
     // Σύνδεση συμβάντων διεπαφής
@@ -611,11 +586,15 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     UI.bindEvents({
 
-        onStudy() {
+        
+		onStudy() {
 
-            window.quiz.restartQuiz();
+			window.quiz.quizMode = "study";
 
-        },
+			window.quiz.restartQuiz();
+
+		},
+
 
         onExam() {
 
@@ -699,22 +678,27 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
     );
 
-    UI.clearFavoritesButton?.addEventListener(
-        "click",
-        () => {
+	UI.clearFavoritesButton?.addEventListener(
+		"click",
+		async () => {
 
-            const ok = UI.confirm(
-                "Θέλεις να διαγράψεις όλες τις αγαπημένες ερωτήσεις;"
-            );
+			const ok = await UI.showConfirm(
+				"Θέλεις να διαγράψεις όλες τις αγαπημένες ερωτήσεις;",
+				{ title: "Διαγραφή αγαπημένων" }
+			);
 
-            if (!ok) return;
+			if (!ok) return;
 
-            Storage.clearFavorites();
+			Storage.clearFavorites();
 
-            UI.renderFavorites([]);
+			UI.renderFavorites([]);
 
-        }
-    );
+			await UI.success(
+				"Οι αγαπημένες ερωτήσεις διαγράφηκαν."
+			);
+
+		}
+	);
 
     document.addEventListener(
         "click",
@@ -961,7 +945,17 @@ function chooseStartupBank() {
             buttons.forEach(b => b.disabled = true);
             status.textContent = "";
             try { await action(); }
-            catch (error) { status.textContent = error.message; console.error(error); }
+            catch (error) {
+
+				console.error(error);
+
+				await UI.error(error.message, {
+					title: "Σφάλμα επιλογής τράπεζας"
+				});
+
+				status.textContent = error.message;
+
+			}
             finally { busy = false; buttons.forEach(b => b.disabled = false); }
         }
         dialog.addEventListener("cancel", e => e.preventDefault());
@@ -987,25 +981,60 @@ function chooseStartupBank() {
                 const result = QuizQTI.parse(text);
                 questions = result.questions;
                 validate(questions);
-                if (!confirm(`Συμβατές ερωτήσεις: ${questions.length}/${result.total}\nΗ δυσκολία ορίζεται ως μέτρια.\n${result.warnings.join("\n")}\n\nΣυνέχεια;`)) return;
+                if (!(await UI.showConfirm(
+					`Συμβατές ερωτήσεις: ${questions.length}/${result.total}\n` +
+					`Η δυσκολία ορίζεται ως μέτρια.\n` +
+					`${result.warnings.join("\n")}\n\nΣυνέχεια;`,
+					{ title: "Αναφορά συμβατότητας XML" }
+				))) 
+				return;
             } else questions = JSON.parse(text);
             validate(questions);
             const name = file.name.replace(/\.(json|xml)$/i, "");
             let id = null;
-            if (confirm(`Να αποθηκευτεί η τράπεζα «${name}» στις Τράπεζές μου;`)) {
-                const banks = await QuizBanks.getAll();
-                if (!banks.some(b => b.name.toLowerCase() === name.toLowerCase()) ||
-                    confirm("Υπάρχει ήδη τράπεζα με αυτό το όνομα. Να δημιουργηθεί αντίγραφο;")) {
-                    id = (await QuizBanks.save(name, questions)).id;
-                }
-            }
+            if (await UI.showConfirm(
+				`Να αποθηκευτεί η τράπεζα «${name}» στις Τράπεζές μου;`,
+				{ title: "Αποθήκευση τράπεζας" }
+			)) {
+
+				const banks = await QuizBanks.getAll();
+
+				if (!banks.some(b =>
+					b.name.toLowerCase() === name.toLowerCase()
+				) || (await UI.showConfirm(
+					"Υπάρχει ήδη τράπεζα με αυτό το όνομα. Να δημιουργηθεί αντίγραφο;",
+					{ title: "Διπλότυπη τράπεζα" }
+				))) {
+
+					id = (await QuizBanks.save(name, questions)).id;
+
+					await UI.success(
+						`Η τράπεζα «${name}» αποθηκεύτηκε επιτυχώς.\n\n` +
+						`Ερωτήσεις: ${questions.length}`
+					);
+
+				}
+
+			}
             finish(questions, name, id);
         }));
         savedBtn.addEventListener("click", () => run(async () => {
             list.hidden = false;
             list.replaceChildren();
             const banks = await QuizBanks.getAll();
-            if (!banks.length) list.textContent = "Δεν υπάρχουν αποθηκευμένες τράπεζες.";
+            if (!banks.length) {
+
+				list.textContent =
+					"Δεν υπάρχουν αποθηκευμένες τράπεζες.";
+
+				await UI.info(
+					"Δεν υπάρχουν αποθηκευμένες τράπεζες.",
+					{ title: "Οι τράπεζές μου" }
+				);
+
+				return;
+
+			}
             for (const bank of banks) {
                 const button = document.createElement("button");
                 button.type = "button";
