@@ -7,7 +7,19 @@
 <title>QuizLearn</title>
 <meta name="description" content="QuizLearn: Δωρεάν διαδικτυακή εφαρμογή εκπαιδευτικής αυτοαξιολόγησης με μελέτη, εξέταση, τυχαία εξάσκηση και δημιουργία τραπεζών ερωτήσεων.">
 <meta content="#2563eb" name="theme-color"/>
-<link href="manifest.json" rel="manifest"/>
+
+<script>
+    if (
+        location.protocol === "http:" ||
+        location.protocol === "https:"
+    ) {
+        const manifest = document.createElement("link");
+        manifest.rel = "manifest";
+        manifest.href = "manifest.json";
+        document.head.appendChild(manifest);
+    }
+</script>
+
 <link href="icons/favicon.png" rel="icon"/>
 <link href="css/style.css" rel="stylesheet"/>
 </head>
@@ -34,6 +46,61 @@
 	   aria-atomic="true">
    </p>
   </div>
+</dialog>
+
+<!-- Κοινό προσβάσιμο παράθυρο διαλόγου -->
+<dialog id="appDialog"
+        role="alertdialog"
+        aria-labelledby="appDialogTitle"
+        aria-describedby="appDialogMessage"
+        data-type="info">
+
+    <div class="app-dialog-header">
+
+        <span id="appDialogIcon"
+              aria-hidden="true"></span>
+
+        <h2 id="appDialogTitle">
+            Ενημέρωση
+        </h2>
+
+    </div>
+
+    <p id="appDialogMessage"></p>
+
+    <form method="dialog"
+          class="app-dialog-actions">
+
+        <!-- Πεδίο εισαγωγής κειμένου -->
+        <div id="appDialogInputGroup" hidden>
+
+            <label for="appDialogInput">
+                Νέο όνομα τράπεζας
+            </label>
+
+            <input type="text"
+                   id="appDialogInput"
+                   autocomplete="off"
+                   disabled>
+
+        </div>
+
+        <button id="appDialogCancel"
+                type="submit"
+                value="cancel"
+                hidden>
+            Ακύρωση
+        </button>
+
+        <button id="appDialogOk"
+                type="submit"
+                value="ok"
+                autofocus>
+            Εντάξει
+        </button>
+
+    </form>
+
 </dialog>
 
 <div id="app" role="main">
@@ -723,13 +790,12 @@
 
         		
 		<div class="generator-container">
-
+			
 			<iframe
 				id="quizGeneratorFrame"
 				src="DOCX_to_questions_HTML/docx-to-questions.html"
 				title="Δημιουργία Quiz"
-				loading="lazy"
-				style="display:block; width:100%; height:850px; border:none;">
+				loading="lazy">
 			</iframe>
 
 		</div>
@@ -738,6 +804,51 @@
 
 </section>
 
+<!-- ==================================================
+             EXAM DETAILS SCREEN
+=================================================== -->
+
+<section
+    id="examDetailsScreen"
+    class="screen hidden"
+    aria-labelledby="examDetailsTitle">
+
+    <div class="exam-details-card">
+
+        <div class="exam-details-header">
+
+            <button
+                type="button"
+                id="backToExamResultsBtn"
+                class="secondaryButton">
+
+                ← Επιστροφή στα αποτελέσματα
+
+            </button>
+
+            <h2
+                id="examDetailsTitle"
+                tabindex="-1">
+
+                📋 Αναλυτική προβολή απαντήσεων
+
+            </h2>
+
+            <p>
+                Δείτε τις απαντήσεις σας,
+                τις σωστές απαντήσεις και
+                τις αντίστοιχες επεξηγήσεις.
+            </p>
+
+        </div>
+
+        <div id="examDetailsSummary"></div>
+
+        <div id="examDetailsList"></div>
+
+    </div>
+
+</section>
 
 <!-- ==================================================
                 RESULT SCREEN
@@ -822,17 +933,20 @@
 
 	</div>
 
+
 	<div class="modalButtons">
 
 		<button
-			class="primaryButton"
-			id="restartBtn">
+			type="button"
+			class="primaryButton hidden"
+			id="examDetailsBtn">
 
-			🔄 Νέα Προσπάθεια
+			📋 Αναλυτική προβολή απαντήσεων
 
 		</button>
 
 		<button
+			type="button"
 			class="secondaryButton"
 			id="reviewBtn">
 
@@ -841,6 +955,16 @@
 		</button>
 
 		<button
+			type="button"
+			class="secondaryButton"
+			id="restartBtn">
+
+			🔄 Νέα Προσπάθεια
+
+		</button>
+
+		<button
+			type="button"
 			class="secondaryButton"
 			id="dashboardBtn">
 
@@ -849,7 +973,6 @@
 		</button>
 
 	</div>
-
 
 	</div>
 	</div>

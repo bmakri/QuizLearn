@@ -1,5 +1,4 @@
-
-const CACHE_NAME = "quiz-v2.1.2";
+const CACHE_NAME = "quiz-v2.1.3";
 const CACHE_PREFIX = "quiz-";
 
 const MATHJAX_PATH = "./libs/mathjax/";
@@ -183,10 +182,12 @@ const MATHJAX_ASSETS = [
 // Αρχεία εφαρμογής
 // ==============================
 
+
 const ASSETS = [
     "./",
     "./index.html",
     "./css/style.css",
+    "./css/convert.css",
     "./data/QuizLearn_Bank.json",
     "./js/storage.js",
     "./js/ui.js",
@@ -194,6 +195,7 @@ const ASSETS = [
     "./js/app.js",
     "./js/banks.js",
     "./js/qti.js",
+    "./js/convert.js",
     "./DOCX_to_questions_HTML/docx-to-questions.html",
     "./manifest.json",
     "./icons/favicon.png",
