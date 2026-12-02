@@ -469,12 +469,53 @@ button:disabled:hover {
     font-size: 14px;
 }
 
+
 .modalButtons {
-    display: flex;
-    justify-content: center;
-    gap: 16px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
     margin-top: 28px;
 }
+
+.modalButtons button {
+    width: 100%;
+    min-width: 0;
+    min-height: 64px;
+    margin: 0;
+    box-sizing: border-box;
+    white-space: normal;
+    line-height: 1.4;
+}
+
+.modalButtons #examDetailsBtn {
+    grid-column: 1 / -1;
+    min-height: 56px;
+    font-size: 1.05rem;
+    font-weight: 600;
+}
+
+.modalButtons #examDetailsBtn.hidden {
+    display: none;
+}
+
+@media (max-width: 640px) {
+
+    .modalButtons {
+        gap: 8px;
+    }
+
+    .modalButtons button {
+        min-height: 60px;
+        padding: 10px 6px;
+        font-size: 0.85rem;
+    }
+
+    .modalButtons #examDetailsBtn {
+        font-size: 0.95rem;
+    }
+
+}
+
 
 @media (max-width: 640px) {
     .modalStats {
@@ -1951,3 +1992,406 @@ button:disabled:hover {
         overflow-wrap: anywhere;
     }
 }
+/* ==========================================
+   Κοινό προσβάσιμο παράθυρο διαλόγου
+========================================== */
+
+#appDialog {
+    --dialog-accent: #1d4ed8;
+
+    box-sizing: border-box;
+    width: 90%;
+    max-width: 480px;
+    max-height: 85vh;
+    overflow-y: auto;
+    margin: auto;
+    padding: 24px;
+    border: 0;
+    border-top: 5px solid var(--dialog-accent);
+    border-radius: 16px;
+    background: #ffffff;
+    color: #1f2937;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+}
+
+#appDialog::backdrop {
+    background: rgba(0, 0, 0, 0.55);
+}
+
+/* Κατηγορίες μηνυμάτων */
+
+#appDialog[data-type="error"] {
+    --dialog-accent: #b91c1c;
+}
+
+#appDialog[data-type="success"] {
+    --dialog-accent: #15803d;
+}
+
+#appDialog[data-type="warning"] {
+    --dialog-accent: #b45309;
+}
+
+#appDialog[data-type="info"],
+#appDialog[data-type="confirm"] {
+    --dialog-accent: #1d4ed8;
+}
+
+/* Κεφαλίδα */
+
+.app-dialog-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+#appDialogIcon {
+    flex-shrink: 0;
+    font-size: 1.8rem;
+    color: var(--dialog-accent);
+}
+
+#appDialogTitle {
+    color: var(--dialog-accent);
+    font-size: 1.4rem;
+    margin: 0;
+}
+
+/* Μήνυμα */
+
+#appDialogMessage {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.6;
+    margin: 0 0 24px;
+}
+
+/* Κουμπιά */
+
+.app-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+#appDialogOk,
+#appDialogCancel {
+    min-height: 44px;
+    border-radius: 10px;
+    padding: 12px 24px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#appDialogOk {
+    background: #2563eb;
+    color: #ffffff;
+    border: 1px solid #2563eb;
+}
+
+#appDialogCancel {
+    background: #f1f5f9;
+    color: #1f2937;
+    border: 1px solid #64748b;
+}
+
+#appDialogCancel[hidden] {
+    display: none;
+}
+
+/* Ορατή εστίαση πληκτρολογίου */
+
+#appDialogOk:focus-visible,
+#appDialogCancel:focus-visible {
+    outline: 3px solid #1d4ed8;
+    outline-offset: 4px;
+}
+
+/* Προσαρμογή σε κινητές συσκευές */
+
+@media (max-width: 480px) {
+    #appDialog {
+        padding: 18px;
+    }
+
+    #appDialogTitle {
+        font-size: 1.2rem;
+    }
+
+    .app-dialog-actions button {
+        flex: 1;
+    }
+}
+/* ==========================================
+   Πεδίο εισαγωγής κοινού διαλόγου
+========================================== */
+
+#appDialogInputGroup {
+    flex: 0 0 100%;
+    min-width: 0;
+    margin-bottom: 12px;
+}
+
+#appDialogInputGroup[hidden] {
+    display: none;
+}
+
+#appDialogInputGroup label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #1f2937;
+}
+
+#appDialogInput {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;
+    padding: 12px 14px;
+    border: 1px solid #64748b;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #1f2937;
+    font: inherit;
+}
+
+#appDialogInput:focus {
+    outline: 3px solid #1d4ed8;
+    outline-offset: 3px;
+}
+
+#appDialog[data-type="prompt"] {
+    --dialog-accent: #1d4ed8;
+}
+
+/* ==================================================
+   EXAM DETAILS SCREEN
+================================================== */
+
+.exam-details-card {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 900px;
+    min-width: 0;
+    margin: 20px auto;
+    padding: 24px;
+    background: #ffffff;
+    color: #1e293b;
+    border-radius: 16px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+
+.exam-details-header {
+    margin-bottom: 24px;
+}
+
+.exam-details-header h2 {
+    margin: 20px 0 10px;
+    color: #1e3a8a;
+}
+
+.exam-details-header p {
+    line-height: 1.6;
+}
+
+#examDetailsSummary {
+    padding: 16px;
+    margin-bottom: 24px;
+    background: #eff6ff;
+    border: 1px solid #93c5fd;
+    border-radius: 12px;
+    line-height: 1.8;
+    font-weight: 600;
+}
+
+#examDetailsList {
+    display: grid;
+    gap: 16px;
+}
+
+.exam-detail-item {
+    min-width: 0;
+    padding: 20px;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid #64748b;
+    border-radius: 12px;
+    background: #f8fafc;
+    overflow-wrap: anywhere;
+    line-height: 1.6;
+}
+
+.exam-detail-item h3 {
+    margin: 0 0 12px;
+    font-size: 1.1rem;
+}
+
+.exam-detail-item p {
+    margin: 8px 0;
+}
+
+/* Σωστή απάντηση */
+
+.exam-detail-item.is-correct {
+    border-left-color: #15803d;
+}
+
+.exam-detail-item.is-correct .exam-detail-status {
+    color: #166534;
+}
+
+/* Λανθασμένη απάντηση */
+
+.exam-detail-item.is-wrong {
+    border-left-color: #b91c1c;
+}
+
+.exam-detail-item.is-wrong .exam-detail-status {
+    color: #991b1b;
+}
+
+/* Αναπάντητη ερώτηση */
+
+.exam-detail-item.is-skipped {
+    border-left-color: #b45309;
+}
+
+.exam-detail-item.is-skipped .exam-detail-status {
+    color: #92400e;
+}
+
+.exam-detail-status {
+    font-weight: 700;
+}
+
+.exam-detail-explanation {
+    margin-top: 12px;
+    padding: 12px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+}
+
+#examDetailsTitle:focus,
+#backToExamResultsBtn:focus-visible,
+#examDetailsBtn:focus-visible {
+    outline: 3px solid #1d4ed8;
+    outline-offset: 3px;
+}
+
+#backToExamResultsBtn,
+#examDetailsBtn {
+    min-height: 44px;
+}
+
+/* Μαθηματικές παραστάσεις */
+
+.exam-detail-item mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+/* Προσαρμογή σε κινητές συσκευές */
+
+@media (max-width: 640px) {
+
+    .exam-details-card {
+        margin: 10px auto;
+        padding: 12px;
+        border-radius: 12px;
+    }
+
+    .exam-detail-item {
+        padding: 12px;
+    }
+
+    #examDetailsSummary {
+        padding: 12px;
+    }
+
+    #backToExamResultsBtn {
+        width: 100%;
+    }
+
+}
+
+/* Ενιαίο φόντο αποτελεσμάτων */
+
+#resultModal {
+    background: linear-gradient(
+        135deg,
+        #2563eb,
+        #4f46e5,
+        #7c3aed
+    );
+}
+
+/* Κουμπί επιστροφής στα αποτελέσματα */
+
+#backToExamResultsBtn {
+    background: var(--primary);
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 600;
+    min-height: 44px;
+    padding: 14px 22px;
+    border-radius: 14px;
+    transition: background .2s ease;
+}
+
+#backToExamResultsBtn:hover {
+    background: var(--primary-dark);
+}
+
+#backToExamResultsBtn:focus-visible {
+    outline: 3px solid #1d4ed8;
+    outline-offset: 4px;
+}
+
+/* Κεντράρισμα και συμπαγής εμφάνιση διαλόγων */
+
+#appDialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    box-sizing: border-box;
+
+    width: min(440px, calc(100% - 32px));
+    max-height: 85vh;
+    max-height: 85dvh;
+
+    padding: 20px;
+    overflow-y: auto;
+}
+
+#appDialogTitle {
+    font-size: 1.15rem;
+    line-height: 1.4;
+}
+
+#appDialogMessage {
+    font-size: 1rem;
+    line-height: 1.5;
+    margin: 16px 0;
+}
+
+#appDialog .app-dialog-actions {
+    margin-top: 16px;
+}
+
+/* Προσαρμογή του μετατροπέα στην ορατή οθόνη */
+
+#quizGeneratorFrame {
+    display: block;
+    width: 100%;
+    height: calc(100vh - 220px);
+    height: calc(100dvh - 220px);
+    min-height: 240px;
+    max-height: 850px;
+    border: none;
+}
+
