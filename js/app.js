@@ -382,6 +382,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 						{ title: "Αποθήκευση τράπεζας" }
 					);
 
+                    let savedBank = null;
                     if (saveBank) {
 
                         const bankName =
@@ -419,7 +420,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
 						}
 						
-                        await QuizBanks.save(
+                        savedBank = await QuizBanks.save(
                             bankName,
                             importedQuestions
                         );
@@ -440,12 +441,16 @@ document.addEventListener("DOMContentLoaded", async () => {
 
                     if (saveBank) {
 
-					await UI.success(
-						`Το αρχείο "${file.name}" αποθηκεύτηκε στις «Τράπεζές μου».\n\n` +
-						`Ερωτήσεις: ${importedQuestions.length}\n` +
-						`Η ενεργή τράπεζα δεν άλλαξε.`,
-						{ title: "Επιτυχής αποθήκευση" }
-					);
+                    await UI.success(
+                        `Η τράπεζα «${savedBank.name}» αποθηκεύτηκε επιτυχώς.\n\n` +
+                        `Ερωτήσεις: ${savedBank.questions.length}`
+                    );
+                    if (await confirmBankActivation(savedBank)) {
+                        activateSavedBank(savedBank);
+                        if (!document.getElementById("myBanksPanel").hidden) {
+                            await showMyBanks();
+                        }
+                    }
 
 					} else {
 
@@ -907,6 +912,29 @@ function importedFavoritesId(questions) {
 
 }
 
+
+// Επιβεβαίωση ενεργοποίησης μετά την επιτυχή αποθήκευση.
+function confirmBankActivation(bank) {
+    return UI.showConfirm(
+        `Θέλεις να ορίσεις την τράπεζα «${bank.name}» ως ενεργή;\n\n` +
+        `Ερωτήσεις: ${bank.questions.length}`,
+        { title: "Ενεργοποίηση τράπεζας", okText: "Εντάξει" }
+    );
+}
+
+function activateSavedBank(bank) {
+    window.QUESTIONS = [...bank.questions];
+    window.quiz.originalQuestions = [...bank.questions];
+    window.quiz.questions = [...bank.questions];
+    localStorage.setItem("quizlearn_active_bank", bank.id);
+    Storage.setFavoritesBank(bank.id);
+    const label = document.getElementById("activeQuestionsFile");
+    if (label) {
+        label.textContent = bank.name;
+        label.title = bank.name;
+    }
+}
+
 /* Επιλογή τράπεζας κατά την εκκίνηση */
 function chooseStartupBank() {
     const dialog = document.getElementById("startupBankDialog");
@@ -1013,6 +1041,10 @@ function chooseStartupBank() {
 						`Ερωτήσεις: ${questions.length}`
 					);
 
+                    if (!(await confirmBankActivation({name, questions}))) {
+                        input.value = "";
+                        return;
+                    }
 				}
 
 			}
