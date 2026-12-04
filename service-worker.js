@@ -1,4 +1,4 @@
-const CACHE_NAME = "quiz-v2.1.3";
+const CACHE_NAME = "quiz-v2.1.3-r1";
 const CACHE_PREFIX = "quiz-";
 
 const MATHJAX_PATH = "./libs/mathjax/";
