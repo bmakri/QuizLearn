@@ -1,12 +1,15 @@
 /* Open eClass QTI Lite 1.2.1 export, matching native eClass layout. */
 const QuizQTI = (() => {
   const esc = s => String(s ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
+  // Normalize relations only inside MathJax delimiters before XML escaping.
+  const normalizeMathRelations = s => String(s ?? '').replace(/\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\]/g, math =>
+    math.replace(/</g, '\\lt ').replace(/>/g, '\\gt '));
   function build(questions, hints = false) {
     if (!Array.isArray(questions) || !questions.length) throw new Error('Η τράπεζα είναι κενή.');
     return '<?xml version="1.0" encoding="UTF-8" standalone="no"?>\n<!DOCTYPE questestinterop SYSTEM "fims_qtilitev1p2p1.dtd">\n<questestinterop>\n' + questions.map((q,i) => {
       if (!q || typeof q.question !== 'string' || !q.question.trim() || !Array.isArray(q.answers) || q.answers.length < 2 || !q.answers.every(a=>typeof a==='string' && a.trim()) || !Number.isInteger(q.correct) || q.correct < 0 || q.correct >= q.answers.length || q.image) throw new Error(`Ερώτηση ${i+1}: μη υποστηριζόμενη δομή ή εικόνα. Η εξαγωγή ακυρώθηκε.`);
       const id = `question${i+1}`;
-      const material = s => `<material><mattext>${esc(s)}</mattext></material>`;
+      const material = s => `<material><mattext>${esc(normalizeMathRelations(s))}</mattext></material>`;
       return `<item title="${i+1}" ident="${id}">\n<presentation>${material(q.question)}</presentation>\n<response_lid rcardinality="Single" rtiming="No"><render_choice>\n` + q.answers.map((a,j)=>`<response_label ident="${id}answer${j+1}">${material(a)}</response_label>`).join('\n') + '\n</render_choice></response_lid>\n<resprocessing>\n' + q.answers.map((a,j)=>`<respcondition><conditionvar><varequal>${id}answer${j+1}</varequal></conditionvar><setvar action="Set">${j===q.correct?1:0}</setvar><displayfeedback feedbacktype="Response" linkrefid="${id}feedback${j+1}"/></respcondition>`).join('\n') + '\n</resprocessing>\n' + q.answers.map((a,j)=>`<itemfeedback ident="${id}feedback${j+1}" view="Candidate">${material(j===q.correct?q.explanation:(hints?q.hint:''))}</itemfeedback>`).join('\n') + '\n</item>';
     }).join('\n') + '\n</questestinterop>\n';
   }

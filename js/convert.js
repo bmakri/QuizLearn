@@ -402,9 +402,47 @@ function render(){
 function convertMathJax(text) {
     if (!text) return '';
 
-    return text.replace(/\[([^\]]+)\]/g, (match, formula) => {
-        return `\\(\\displaystyle ${formula}\\)`;
-    });
+    // Preserve explicit MathJax delimiters; balance legacy square brackets.
+    let result = '';
+    for (let i = 0; i < text.length;) {
+        if (text[i] === '\\') {
+            const close = text[i + 1] === '(' ? '\\)' :
+                          text[i + 1] === '[' ? '\\]' : null;
+            if (close) {
+                let end = i + 2;
+                while (end < text.length && !text.startsWith(close, end)) {
+                    end += text[end] === '\\' ? 2 : 1;
+                }
+                if (end < text.length) {
+                    result += text.slice(i, end + 2);
+                    i = end + 2;
+                    continue;
+                }
+                return result + text.slice(i);
+            }
+            result += text.slice(i, i + 2);
+            i += 2;
+            continue;
+        }
+        if (text[i] !== '[') {
+            result += text[i++];
+            continue;
+        }
+        let depth = 1, end = i + 1;
+        for (; end < text.length; end++) {
+            if (text[end] === '\\' && /[\[\]\\]/.test(text[end + 1] || '')) {
+                end++;
+                continue;
+            }
+            if (text[end] === '[') depth++;
+            if (text[end] === ']' && --depth === 0) break;
+        }
+        if (depth !== 0) return result + text.slice(i);
+        const formula = text.slice(i + 1, end);
+        result += formula ? `\\(\\displaystyle ${formula}\\)` : '[]';
+        i = end + 1;
+    }
+    return result;
 }
 
 
