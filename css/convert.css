@@ -272,3 +272,5 @@ th{position:sticky;top:0;background:white}
 .app-dialog-actions {
     gap: 8px;
 }
+
+.question-image { display:block; max-width:100%; max-height:420px; width:auto; height:auto; object-fit:contain; margin:12px auto; }

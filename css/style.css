@@ -235,19 +235,26 @@ body{
  box-shadow:var(--shadow);
 }
 #questionText {
-    font-size: 16px;
-    font-weight: 700;
-    line-height: 1.35;
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.45;
     white-space: pre-wrap;
+    text-align: left;
 }
 .answer-btn{
  width:100%;
- margin:10px 0;
- padding:16px;
+ margin:6px 0;
+ padding:14px 16px;
  border:2px solid var(--border);
  border-radius:16px;
  background:#fff;
  cursor:pointer;
+ font-family: inherit;
+ font-size: 14px;
+ font-weight: 400;
+ line-height: 1.4;
+ text-align: left;
+ white-space: pre-wrap;
 }
 .answer-btn:hover{border-color:var(--primary)}
 .answer-btn.selected{background:var(--primary);color:#fff}
@@ -1368,10 +1375,15 @@ button:disabled:hover {
         flex-shrink: 0;
         font-size: 18px;
     }
-	.quiz-card {
-        width: calc(100% - 24px);
+    #quizScreen {
+        width: calc(100vw - 16px);
+        max-width: calc(100vw - 16px);
+        min-width: 0;
+    }
+    .quiz-card {
+        width: 100%;
         max-width: 100%;
-        padding: 20px;
+        padding: 16px;
         overflow: hidden;
     }
     .questionCard,
@@ -1383,16 +1395,17 @@ button:disabled:hover {
     #questionText {
 	    overflow-wrap: anywhere;
 	    word-break: normal;
-	    font-size: 16px;
-	    line-height: 1.4;
-	    margin-bottom: 16px;
+	    font-size: 15px;
+	    line-height: 1.45;
+	    margin-bottom: 12px;
 	}
 	.answer-btn {
-		width: 94%;
-		margin: 6px auto;
-		padding: 12px 14px;
+		width: 100%;
+		margin: 6px 0;
+		padding: 12px;
 		min-height: 54px;
 		display: block;
+		box-sizing: border-box;
 	}
 }
 
@@ -2400,3 +2413,4 @@ button:disabled:hover {
     border: none;
 }
 
+.question-image { display:block; max-width:100%; max-height:420px; width:auto; height:auto; object-fit:contain; margin:12px auto; }
