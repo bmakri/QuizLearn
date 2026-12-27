@@ -251,7 +251,7 @@ function inferCategory(fileName){
 }
 function correctIndex(letter){ return {A:0,B:1,C:2,D:3}[letter]; }
 
-function parseText(text,fileName,chapter){
+function parseText(text,fileName,chapter,images=new Map()){
   let lines=text.split(/\r?\n/).map(clean).filter(Boolean);
   const title=lines[0] || fileName.replace(/\.docx$/i,'');
   const keyAt=lines.findIndex(x=>x.toLowerCase()==='answer key');
@@ -268,11 +268,21 @@ function parseText(text,fileName,chapter){
     const m=block[0].match(/^(\d+)\.\s+(.*)$/);
     if(!m)return;
     let qparts=[m[2]], ans={A:[],B:[],C:[],D:[]}, hint=[], difficulty='';
-    let mode='q', letter=null;
+    let mode='q', letter=null, image=null, imageAlt='';
+    function takeImage(line) {
+      return line.replace(/QUIZLEARNIMG_[a-f0-9]+_\d+_END/g, token => {
+        if (!images.has(token)) return token;
+        if (mode !== 'q' || image) throw new Error('Επιτρέπεται μία εικόνα μόνο στην εκφώνηση κάθε ερώτησης.');
+        ({image,imageAlt}=images.get(token)); images.delete(token); return '';
+      }).trim();
+    }
+    qparts[0]=takeImage(qparts[0]);
     block.slice(1).forEach(line=>{
       let a=line.match(/^([A-D])\.\s*(.*)$/);
       let h=line.match(/^Hint\s*(.*)$/i);
       let d=line.match(/^Difficulty\s*(?:[:\-])?\s*(easy|medium|hard)\s*$/i);
+      if (a || h || d) { if (line.match(/QUIZLEARNIMG_[a-f0-9]+_\d+_END/)) throw new Error('Εικόνα εκτός εκφώνησης.'); }
+      else { line=takeImage(line); if (!line) return; }
       if(a){letter=a[1];ans[letter].push(a[2]);mode='a'}
       else if(h){hint.push(h[1]);letter=null;mode='h'}
       else if(d){difficulty=d[1].toLowerCase();letter=null;mode='d'}
@@ -285,7 +295,7 @@ function parseText(text,fileName,chapter){
       question:clean(qparts.join(' ')),
       category:inferCategory(fileName), difficulty:difficulty,
       answers:'ABCD'.split('').map(L=>clean(ans[L].join(' '))),
-      hint:clean(hint.join(' ')),correct:null,explanation:''
+      hint:clean(hint.join(' ')),correct:null,explanation:'',image,imageAlt
     });
   });
 
@@ -306,13 +316,37 @@ function parseText(text,fileName,chapter){
       q.explanation=key[q.localNo].explanation;
     }
   });
+  if (images.size) throw new Error('Βρέθηκε εικόνα εκτός εκφώνησης.');
   return qs;
 }
 
 async function readDocx(file,chapter){
   const buffer=await file.arrayBuffer();
-  const result=await mammoth.extractRawText({arrayBuffer:buffer});
-  return parseText(result.value,file.name,chapter);
+  const images = new Map();
+  const nonce = Array.from(crypto.getRandomValues(new Uint32Array(2)), n=>n.toString(16)).join('');
+  const result = await mammoth.convertToHtml({arrayBuffer:buffer}, {
+    convertImage: mammoth.images.imgElement(async img => {
+      const token = `QUIZLEARNIMG_${nonce}_${images.size}_END`;
+      const image = `data:${img.contentType};base64,${await img.read('base64')}`;
+      images.set(token, {image, imageAlt: img.altText || ''});
+      return {src: token};
+    })
+  });
+  if (!images.size) {
+    const raw = await mammoth.extractRawText({arrayBuffer:buffer});
+    return parseText(raw.value,file.name,chapter);
+  }
+  for (const data of images.values()) if (!QuizImages.valid(data.image)) throw new Error('Μη υποστηριζόμενη εικόνα ή μέγεθος άνω των 3 MB.');
+  const doc = new DOMParser().parseFromString(result.value,'text/html');
+  for (const img of doc.querySelectorAll('img')) {
+    const token = img.getAttribute('src');
+    if (!images.has(token)) throw new Error('Μη αναγνωρίσιμη εικόνα.');
+    images.get(token).imageAlt = img.getAttribute('alt') || images.get(token).imageAlt;
+    img.replaceWith(doc.createTextNode(' '+token+' '));
+  }
+  for (const br of doc.querySelectorAll('br')) br.replaceWith(doc.createTextNode('\n'));
+  for (const el of doc.querySelectorAll('p,h1,h2,h3,h4,h5,h6,li,td,th')) el.append(doc.createTextNode('\n'));
+  return parseText(doc.body.textContent,file.name,chapter,images);
 }
 
 
@@ -374,6 +408,15 @@ function render(){
     tr.innerHTML=`<td>${shownId}</td><td>${q.chapter}</td><td>${html(q.question)}</td>
       <td>${q.difficulty || '—'}</td><td>${q.correct===null?'—':q.correct}</td>
       <td>${missing.length?'⚠ '+missing.join(', '):'✓'}</td>`;
+    QuizImages.append(tr.cells[2], q);
+    if (q.image) {
+      const label = document.createElement('label');
+      label.textContent = 'Περιγραφή εικόνας (εναλλακτικό κείμενο)';
+      const input = document.createElement('input');
+      input.type = 'text'; input.value = q.imageAlt || '';
+      input.addEventListener('input', () => { q.imageAlt = input.value; const img=tr.cells[2].querySelector('img'); if(img) img.alt=input.value || 'Εικόνα της ερώτησης — δεν παρέχεται περιγραφή.'; });
+      label.appendChild(input); tr.cells[2].appendChild(label);
+    }
     tbody.appendChild(tr);
   });
   if(!parsed.length)tbody.innerHTML='<tr><td colspan="6" class="small">Δεν υπάρχει προεπισκόπηση.</td></tr>';
@@ -461,7 +504,8 @@ function makeJSON() {
         hint: convertMathJax(q.hint),
         explanation: convertMathJax(q.explanation),
         tags: [q.category],
-        image: null,
+        image: q.image || null,
+        imageAlt: q.imageAlt || "",
         reference: reference,
         chapter: q.chapter,
         favorite: false
@@ -559,7 +603,7 @@ picker.addEventListener('change', async e => {
 
                 console.error(err);
 
-                failedFiles.push(file.name);
+                failedFiles.push(file.name + ": " + err.message);
             }
         }
 

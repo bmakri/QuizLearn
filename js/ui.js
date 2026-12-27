@@ -736,6 +736,7 @@ showExamDetails(quiz) {
         questionText.textContent = question.question;
 
         item.appendChild(questionText);
+        QuizImages.append(item, question);
 
         /* Κατάσταση απάντησης */
 

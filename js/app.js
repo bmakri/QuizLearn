@@ -882,6 +882,12 @@ function validateQuestions(questions) {
             );
         }
 
+        if (q.image != null && !QuizImages.valid(q.image)) {
+            throw new Error(`Ερώτηση ${i + 1}: Μη έγκυρη ή υπερβολικά μεγάλη εικόνα.`);
+        }
+        if (q.imageAlt != null && typeof q.imageAlt !== 'string') {
+            throw new Error(`Ερώτηση ${i + 1}: Μη έγκυρη περιγραφή εικόνας.`);
+        }
         if (
             !Number.isInteger(q.correct) ||
             q.correct < 0 ||
@@ -908,6 +914,15 @@ function importedFavoritesId(questions) {
         ])
     );
 
+    if (questions.some(q => q.image)) {
+        let hash = 2166136261;
+        for (const q of questions) {
+            for (const c of JSON.stringify([q.id,q.question,q.answers,q.correct,q.image || null])) {
+                hash = Math.imul(hash ^ c.charCodeAt(0), 16777619);
+            }
+        }
+        return "import-images:" + (hash >>> 0).toString(16);
+    }
     return "import:" + text;
 
 }

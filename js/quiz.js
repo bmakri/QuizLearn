@@ -463,6 +463,15 @@ class QuizEngine {
 		this.questionElement.textContent =
 			q.question;
 
+        let imageBox = document.getElementById('questionImageBox');
+        if (!imageBox) {
+            imageBox = document.createElement('div');
+            imageBox.id = 'questionImageBox';
+            this.questionElement.after(imageBox);
+        }
+        imageBox.replaceChildren();
+        QuizImages.append(imageBox, q);
+
 		this.answersElement.innerHTML = "";
 
 		UI.hideHint();
