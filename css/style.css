@@ -234,7 +234,12 @@ body{
  padding:28px;
  box-shadow:var(--shadow);
 }
-
+#questionText {
+    font-size: 20px;
+    font-weight: 400;
+    line-height: 1.6;
+    white-space: pre-wrap;
+}
 .answer-btn{
  width:100%;
  margin:10px 0;
@@ -1376,11 +1381,11 @@ button:disabled:hover {
         min-width: 0;
     }
     #questionText {
-		overflow-wrap: anywhere;
-		word-break: normal;
-		font-size: 24px;
-		line-height: 1.35;
-		margin-bottom: 16px;
+	    overflow-wrap: anywhere;
+	    word-break: normal;
+	    font-size: 18px;
+	    line-height: 1.6;
+	    margin-bottom: 16px;
 	}
 	.answer-btn {
 		width: 94%;
