@@ -235,9 +235,9 @@ body{
  box-shadow:var(--shadow);
 }
 #questionText {
-font-size: 19px;
+font-size: 16px;
 font-weight: 700;
-line-height: 5.6;
+line-height: 1.4;
 white-space: pre-wrap;
 }
 .answer-btn{
@@ -1383,8 +1383,8 @@ button:disabled:hover {
     #questionText {
 	    overflow-wrap: anywhere;
 	    word-break: normal;
-	    font-size: 18px;
-	    line-height: 1.6;
+	    font-size: 16px;
+	    line-height: 1.4;
 	    margin-bottom: 16px;
 	}
 	.answer-btn {
