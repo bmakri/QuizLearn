@@ -1,4 +1,4 @@
-const CACHE_NAME = "quiz-v2.1.3-r5";
+const CACHE_NAME = "quiz-v2.2.0";
 const CACHE_PREFIX = "quiz-";
 
 const MATHJAX_PATH = "./libs/mathjax/";
@@ -236,6 +236,7 @@ const ASSETS = [
     "./js/app.js",
     "./js/banks.js",
     "./js/qti.js",
+    "./js/images.js",
     "./js/convert.js",
     "./DOCX_to_questions_HTML/docx-to-questions.html",
     "./manifest.json",
