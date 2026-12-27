@@ -235,10 +235,10 @@ body{
  box-shadow:var(--shadow);
 }
 #questionText {
-font-size: 16px;
-font-weight: 700;
-line-height: 1.4;
-white-space: pre-wrap;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.35;
+    white-space: pre-wrap;
 }
 .answer-btn{
  width:100%;
